@@ -1,0 +1,38 @@
+# Dependencias / build
+node_modules/
+dist/
+.remotion/
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+*.local
+
+# Datos de proyectos documentados (pueden contener capturas sensibles)
+projects/*/shots/
+projects/*/output/
+projects/*/.auth/
+projects/**/secrets/
+
+# Salidas generales
+output/
+*.mp4
+*.webm
+*.wav
+*.mp3
+*.pdf
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+playwright-report/
+test-results/
+
+# Herramientas locales
+.playwright-mcp/
+.openchamber/
+

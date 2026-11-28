@@ -1,0 +1,61 @@
+name: jimena
+base_url: http://127.0.0.1:8080
+source_path: F:\REPOSITORIOS GitHUB\Jimena\output\erp-portable\app
+serve_command: Iniciar ERP.bat (portable en F:\REPOSITORIOS GitHUB\Jimena\output\erp-portable)
+data_policy: demo-only
+locale: es-CU
+auth:
+  strategy: form
+  login_url: /login
+  username_env: DEMO_USER
+  password_env: DEMO_PASS
+  username_selector: "role=textbox[name='Usuario o correo']"
+  password_selector: "role=textbox[name='Contraseña']"
+  submit_selector: "role=button[name='Entrar']"
+  success_url_contains: /dashboard
+record:
+  viewport:
+    width: 1280
+    height: 720
+  color_scheme: light
+  wait_after_action_ms: 800
+  screenshot: on-step
+  video:
+    enabled: true
+    fps: 30
+    show_actions: true
+  browser:
+    executable_path: C:\Program Files\Google\Chrome\Application\chrome.exe
+    headless: true
+render:
+  docs_format: markdown
+  video: true
+  voice: none
+  subtitles: true
+tasks:
+  - id: login-contador
+    role: Contador
+    goal: Entrar al sistema como contador
+    steps:
+      - say: "Abre la pantalla de inicio de sesión."
+        goto: /login
+      - say: "Escribe tu usuario o correo y tu contraseña."
+        fill:
+          - selector: "role=textbox[name='Usuario o correo']"
+            value_env: DEMO_USER
+          - selector: "role=textbox[name='Contraseña']"
+            value_env: DEMO_PASS
+      - say: "Pulsa Entrar para ir al panel principal."
+        click: "role=button[name='Entrar']"
+        expect_url_contains: /dashboard
+  - id: dashboard-resumen
+    role: Contador
+    goal: Revisar el resumen del panel principal
+    steps:
+      - say: "Entra al panel principal para ver el estado del negocio."
+        goto: /dashboard
+        expect_url_contains: /dashboard
+        expect_text: "Panel del negocio"
+      - say: "Revisa los indicadores principales y la información del día."
+        wait_ms: 800
+        caption: "Resumen del panel principal"

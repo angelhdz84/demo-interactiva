@@ -1,0 +1,178 @@
+{
+  "contract": 1,
+  "app": {
+    "name": "JSM Oriente",
+    "base_url": "http://127.0.0.1:8080",
+    "viewport": { "width": 1280, "height": 720 },
+    "locale": "es-CU",
+    "theme": "light",
+    "subtitle": "Tutorial interactivo · Demo"
+  },
+  "demo": {
+    "dataset": "jimena-demo-v1",
+    "reset": "php artisan demo:reset",
+    "frozen_date": "2026-11-22"
+  },
+  "auth": {
+    "route": "/login",
+    "login": {
+      "user": { "testid": "login-email" },
+      "pass": { "testid": "login-password" },
+      "submit": { "testid": "login-submit" }
+    },
+    "success": { "text": "Panel del negocio" }
+  },
+  "accounts": [
+    { "id": "contador", "role": "Contador", "user_env": "DEMO_USER", "pass_env": "DEMO_PASS" }
+  ],
+  "tasks": [
+    {
+      "id": "login-contador",
+      "title": "Acceso al sistema",
+      "goal": "Entrar al sistema como contador",
+      "role": "Contador",
+      "account": "contador",
+      "start_route": "/login",
+      "media": "media/login-contador/",
+      "steps": [
+        {
+          "id": "login-open",
+          "action": "goto",
+          "route": "/login",
+          "title": "Abre el acceso",
+          "say": "La pantalla de acceso es la puerta al ERP. Observa la marca, las tasas del día y el formulario de entrada.",
+          "hint": "En la demo usarás una cuenta de Contador.",
+          "expect": { "text": "Usuario o correo" },
+          "image": "01-login-open.png"
+        },
+        {
+          "id": "login-user",
+          "action": "type",
+          "target": { "testid": "login-email" },
+          "value_env": "DEMO_USER",
+          "title": "Escribe tu usuario",
+          "say": "Escribe el correo de la cuenta demo. El cursor se coloca en el campo y el texto aparece letra a letra.",
+          "hint": "Campo: Usuario o correo.",
+          "expect": { "text": "Usuario o correo" },
+          "rect": { "x": 663, "y": 197, "w": 365, "h": 44 },
+          "image": "02-login-user.png"
+        },
+        {
+          "id": "login-pass",
+          "action": "type",
+          "target": { "testid": "login-password" },
+          "value_env": "DEMO_PASS",
+          "secret": true,
+          "title": "Escribe tu contraseña",
+          "say": "Completa la contraseña. El sistema la oculta con puntos para proteger lo que escribes.",
+          "hint": "Campo: Contraseña.",
+          "expect": { "text": "Contraseña" },
+          "rect": { "x": 663, "y": 282, "w": 365, "h": 44 },
+          "image": "03-login-pass.png"
+        },
+        {
+          "id": "login-submit",
+          "action": "click",
+          "target": { "testid": "login-submit" },
+          "title": "Pulsa Entrar",
+          "say": "Pulsa Entrar. El ERP valida las credenciales y lleva al usuario a la pantalla que corresponde a su rol.",
+          "hint": "Botón: Entrar.",
+          "expect": { "text": "Panel del negocio" },
+          "rect": { "x": 663, "y": 390, "w": 365, "h": 52 },
+          "image": "04-login-submit.png"
+        }
+      ]
+    },
+    {
+      "id": "dashboard-resumen",
+      "title": "Panel del negocio",
+      "goal": "Revisar el resumen del panel principal",
+      "role": "Contador",
+      "account": "contador",
+      "start_route": "/dashboard",
+      "media": "media/dashboard-resumen/",
+      "steps": [
+        {
+          "id": "dashboard-open",
+          "action": "goto",
+          "route": "/dashboard",
+          "title": "Entra al panel",
+          "say": "El Panel del negocio reúne la actividad del día, los indicadores clave y los avisos importantes.",
+          "hint": "Esta es la pantalla inicial de Contador y Administrador.",
+          "expect": { "text": "Panel del negocio" },
+          "image": "01-dashboard-open.png"
+        },
+        {
+          "id": "dashboard-context",
+          "action": "focus",
+          "title": "Comprueba el contexto",
+          "say": "El saludo, la fecha y la tienda indican exactamente qué periodo estás viendo.",
+          "hint": "Mira la zona superior del panel.",
+          "expect": { "text": "Panel del negocio" },
+          "rect": { "x": 286, "y": 112, "w": 560, "h": 94 },
+          "image": "01-dashboard-open.png"
+        },
+        {
+          "id": "dashboard-sales",
+          "action": "focus",
+          "title": "Revisa las ventas",
+          "say": "Este indicador suma las ventas del periodo seleccionado. En la demo aparece en cero porque aún no hay cobros.",
+          "hint": "Tarjeta VENTAS.",
+          "expect": { "text": "Ventas" },
+          "rect": { "x": 286, "y": 246, "w": 196, "h": 142 },
+          "image": "01-dashboard-open.png"
+        },
+        {
+          "id": "dashboard-ticket",
+          "action": "focus",
+          "title": "Consulta el ticket promedio",
+          "say": "El ticket promedio muestra cuánto vale cada venta en promedio. Sirve para detectar cambios en el comportamiento de compra.",
+          "hint": "Tarjeta TICKET PROMEDIO.",
+          "expect": { "text": "Ticket promedio" },
+          "rect": { "x": 498, "y": 246, "w": 196, "h": 142 },
+          "image": "01-dashboard-open.png"
+        },
+        {
+          "id": "dashboard-transactions",
+          "action": "focus",
+          "title": "Cuenta las transacciones",
+          "say": "Aquí ves cuántas ventas se registraron. Es útil para contrastar el total vendido con la cantidad de operaciones.",
+          "hint": "Tarjeta TRANSACCIONES.",
+          "expect": { "text": "Transacciones" },
+          "rect": { "x": 710, "y": 246, "w": 196, "h": 142 },
+          "image": "01-dashboard-open.png"
+        },
+        {
+          "id": "dashboard-stock",
+          "action": "focus",
+          "title": "Atiende el stock bajo",
+          "say": "El aviso de stock bajo prioriza los productos que necesitan revisión antes de seguir vendiendo.",
+          "hint": "Tarjeta STOCK BAJO.",
+          "expect": { "text": "Stock bajo" },
+          "rect": { "x": 922, "y": 246, "w": 196, "h": 142 },
+          "image": "01-dashboard-open.png"
+        },
+        {
+          "id": "dashboard-chart",
+          "action": "focus",
+          "title": "Lee la evolución",
+          "say": "La gráfica compara las ventas de hoy con el día anterior. Cuando exista actividad, la línea empezará a moverse.",
+          "hint": "Panel Ventas de hoy vs ayer.",
+          "expect": { "text": "Ventas de hoy vs ayer" },
+          "rect": { "x": 286, "y": 444, "w": 558, "h": 250 },
+          "image": "01-dashboard-open.png"
+        },
+        {
+          "id": "dashboard-currencies",
+          "action": "focus",
+          "title": "Revisa las monedas",
+          "say": "El desglose por moneda muestra cómo se cobraron las ventas del periodo. Evita mezclar CUP, USD, Zelle y EUR.",
+          "hint": "Tarjeta Desglose por moneda.",
+          "expect": { "text": "Desglose por moneda" },
+          "rect": { "x": 866, "y": 444, "w": 330, "h": 250 },
+          "image": "01-dashboard-open.png"
+        }
+      ]
+    }
+  ]
+}

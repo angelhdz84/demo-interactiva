@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tutorial Demo Manifest v1",
+  "type": "object",
+  "required": ["contract", "app", "tasks"],
+  "properties": {
+    "contract": { "const": 1 },
+    "app": {
+      "type": "object",
+      "required": ["name", "base_url"],
+      "properties": {
+        "name": { "type": "string" },
+        "base_url": { "type": "string", "format": "uri" },
+        "viewport": {
+          "type": "object",
+          "properties": { "width": { "type": "integer" }, "height": { "type": "integer" } }
+        },
+        "locale": { "type": "string" },
+        "theme": { "enum": ["light", "dark"] },
+        "subtitle": { "type": "string" },
+        "brand": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    "demo": { "type": "object" },
+    "auth": { "type": "object" },
+    "accounts": { "type": "array" },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "goal", "role", "steps"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "goal": { "type": "string" },
+          "role": { "type": "string" },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "action", "say", "hint"],
+              "properties": {
+                "id": { "type": "string" },
+                "action": { "enum": ["goto","click","type","select","press","hover","scroll","focus","wait","expect"] },
+                "say": { "type": "string" },
+                "hint": { "type": "string" },
+                "expect": { "type": "object" },
+                "target": { "type": "object" },
+                "highlight": { "type": "array" },
+                "rect": { "type": "object" },
+                "image": { "type": "string" },
+                "value_env": { "type": "string" },
+                "secret": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

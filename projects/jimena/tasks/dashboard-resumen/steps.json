@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "project": "jimena",
+  "task": "dashboard-resumen",
+  "role": "Contador",
+  "goal": "Revisar el resumen del panel principal",
+  "base_url": "http://127.0.0.1:8080",
+  "locale": "es-CU",
+  "generated_at": "2026-11-27T19:12:54.853Z",
+  "shots": [
+    {
+      "n": 1,
+      "file": "shots/01-goto.png",
+      "rect": null,
+      "action": "goto",
+      "target": "/dashboard",
+      "say": "Entra al panel principal para ver el estado del negocio.",
+      "caption": "Entra al panel principal para ver el estado del negocio.",
+      "url": "http://127.0.0.1:8080/dashboard",
+      "ts_ms": 1795806765828
+    },
+    {
+      "n": 2,
+      "file": "shots/02-note.png",
+      "rect": null,
+      "action": "note",
+      "say": "Revisa los indicadores principales y la información del día.",
+      "caption": "Resumen del panel principal",
+      "url": "http://127.0.0.1:8080/dashboard",
+      "ts_ms": 1795806769697
+    }
+  ]
+}

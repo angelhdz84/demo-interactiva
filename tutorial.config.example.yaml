@@ -1,0 +1,49 @@
+# Copia este archivo a projects/<app>/tutorial.config.yaml
+name: jsm-erp
+# Fuente: URL de app corriendo, o ruta local del repo para inventario/arranque.
+base_url: http://127.0.0.1:8000
+source_path: F:\REPOSITORIOS GitHUB\Jimena
+serve_command: php artisan serve --host=127.0.0.1 --port=8000
+
+# Seguridad: solo datos demo. Nunca apuntar a producción ni DB real.
+data_policy: demo-only
+locale: es-CU
+
+auth:
+  strategy: form # form | none
+  login_url: /login
+  username_env: DEMO_USER
+  password_env: DEMO_PASS
+  username_selector: "input[name='email'], input[name='usuario']"
+  password_selector: "input[name='password'], input[name='clave']"
+  submit_selector: "button[type='submit']"
+  success_url_contains: /dashboard
+
+record:
+  viewport: { width: 1280, height: 720 }
+  color_scheme: light
+  wait_after_action_ms: 600
+  screenshot: on-step # on-step | on-failure
+
+render:
+  docs_format: markdown # markdown | mdx
+  video: true
+  voice: local # local | edge | none
+  subtitles: true
+
+tasks:
+  - id: login-admin
+    role: Administrador
+    goal: Entrar al sistema
+    steps:
+      - say: "Abre la pantalla de inicio de sesión."
+        goto: /login
+      - say: "Escribe tu usuario y tu clave."
+        fill:
+          - selector: "role=textbox[name='Usuario o correo']"
+            value_env: DEMO_USER
+          - selector: "role=textbox[name='Clave']"
+            value_env: DEMO_PASS
+      - say: "Pulsa Entrar para ir al panel."
+        click: "role=button[name='Entrar']"
+        expect_url_contains: /dashboard

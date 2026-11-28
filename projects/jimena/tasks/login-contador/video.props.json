@@ -1,0 +1,76 @@
+{
+  "doc": {
+    "version": 1,
+    "project": "jimena",
+    "task": "login-contador",
+    "role": "Contador",
+    "goal": "Entrar al sistema como contador",
+    "base_url": "http://127.0.0.1:8080",
+    "locale": "es-CU",
+    "generated_at": "2026-11-27T18:20:47.496Z",
+    "shots": [
+      {
+        "n": 1,
+        "file": "shots/01-goto.png",
+        "rect": null,
+        "action": "goto",
+        "target": "/login",
+        "say": "Abre la pantalla de inicio de sesión.",
+        "caption": "Abre la pantalla de inicio de sesión.",
+        "url": "http://127.0.0.1:8080/login",
+        "ts_ms": 1795803636387
+      },
+      {
+        "n": 2,
+        "file": "shots/02-fill.png",
+        "rect": {
+          "x": 663,
+          "y": 197,
+          "w": 365,
+          "h": 44
+        },
+        "action": "fill",
+        "target": "role=textbox[name='Usuario o correo']",
+        "value": "[env:DEMO_USER]",
+        "say": "Escribe tu usuario o correo y tu contraseña.",
+        "caption": "Escribe tu usuario o correo y tu contraseña.",
+        "url": "http://127.0.0.1:8080/login",
+        "ts_ms": 1795803636704
+      },
+      {
+        "n": 3,
+        "file": "shots/03-fill.png",
+        "rect": {
+          "x": 663,
+          "y": 282,
+          "w": 365,
+          "h": 44
+        },
+        "action": "fill",
+        "target": "role=textbox[name='Contraseña']",
+        "value": "[env:DEMO_PASS]",
+        "say": "Escribe tu usuario o correo y tu contraseña.",
+        "caption": "Escribe tu usuario o correo y tu contraseña.",
+        "url": "http://127.0.0.1:8080/login",
+        "ts_ms": 1795803637026
+      },
+      {
+        "n": 4,
+        "file": "shots/04-click.png",
+        "rect": {
+          "x": 663,
+          "y": 390,
+          "w": 365,
+          "h": 52
+        },
+        "action": "click",
+        "target": "role=button[name='Entrar']",
+        "say": "Pulsa Entrar para ir al panel principal.",
+        "caption": "Pulsa Entrar para ir al panel principal.",
+        "url": "http://127.0.0.1:8080/login",
+        "ts_ms": 1795803637106
+      }
+    ]
+  },
+  "secondsPerShot": 4
+}
