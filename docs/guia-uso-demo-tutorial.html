@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Guía: usar Tutorial Clientes en cualquier proyecto</title>
+  <style>
+    :root {
+      --bg: #f6f1ea;
+      --card: #fffdfa;
+      --ink: #2c2325;
+      --muted: #685d60;
+      --wine: #5a1828;
+      --wine-soft: #f3e6e9;
+      --gold: #c49a5a;
+      --gold-soft: #f5ead8;
+      --line: #e6dcd3;
+      --ok: #2f6b52;
+      --ok-soft: #e7f2ec;
+      --warn: #8a5a12;
+      --warn-soft: #fff4de;
+      --code: #2b2325;
+      --radius: 18px;
+      --shadow: 0 12px 40px rgba(63,31,37,.08);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 ui-sans-serif, "Segoe UI", system-ui, sans-serif; }
+    body { padding: 28px; }
+    a { color: var(--wine); }
+    code, pre, kbd { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 0.94em; }
+    pre { margin: 0; white-space: pre-wrap; word-break: break-word; background: #241d1f; color: #f7f1ec; padding: 16px 18px; border-radius: 14px; overflow: auto; }
+    code { background: #efe5dc; padding: 0.15em 0.4em; border-radius: 6px; }
+    pre code { background: transparent; padding: 0; color: inherit; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .hero { background: linear-gradient(135deg, #fffdfa 0%, #f8efe5 100%); border: 1px solid var(--line); border-radius: 28px; padding: 32px; box-shadow: var(--shadow); }
+    .eyebrow { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--wine); background: var(--wine-soft); padding: 6px 10px; border-radius: 999px; }
+    h1, h2, h3 { line-height: 1.15; margin: 0 0 12px; font-weight: 700; }
+    h1 { font-size: clamp(30px, 5vw, 48px); margin-top: 14px; letter-spacing: -.03em; }
+    h2 { font-size: 28px; letter-spacing: -.02em; }
+    h3 { font-size: 18px; margin-bottom: 8px; }
+    p { margin: 0 0 12px; }
+    .lead { font-size: 17px; color: #4d4245; max-width: 780px; }
+    .grid { display: grid; gap: 18px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: 0 4px 18px rgba(63,31,37,.04); }
+    section { margin-top: 22px; }
+    .muted { color: var(--muted); }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .pill.ok { background: var(--ok-soft); color: var(--ok); }
+    .pill.warn { background: var(--warn-soft); color: var(--warn); }
+    .steps { counter-reset: step; display: grid; gap: 14px; }
+    .step { display: grid; grid-template-columns: 52px 1fr; gap: 14px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    .step::before { counter-increment: step; content: counter(step); width: 40px; height: 40px; border-radius: 12px; background: var(--wine); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 16px; margin-top: 2px; }
+    .step h3 { margin: 0 0 6px; font-size: 18px; }
+    .step p:last-child, .step ul:last-child, .step pre:last-child { margin-bottom: 0; }
+    ul, ol { margin: 0 0 12px 20px; padding: 0; }
+    li { margin: 5px 0; }
+    .callout { border-left: 4px solid var(--gold); background: #fff8ee; padding: 14px 16px; border-radius: 12px; color: #5b4a34; }
+    .callout strong { color: #6a4b11; }
+    .danger { border-left-color: #b34a57; background: #fff2f4; color: #6b3037; }
+    .danger strong { color: #842a36; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); background: #fbf7f2; }
+    .kbd { display: inline-block; border: 1px solid #d8ccc0; border-bottom-width: 2px; background: #f8f2eb; padding: 0 6px; border-radius: 6px; font-size: 12px; }
+    .filetree { background: #faf5ef; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 13px; line-height: 1.7; white-space: pre; overflow: auto; }
+    .footer { margin-top: 22px; color: var(--muted); font-size: 13px; text-align: center; }
+    @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } body { padding: 16px; } .hero { padding: 22px; } }
+    @media print { body { background: white; padding: 0; } .hero, .card, .step { box-shadow: none; } pre { color: #111; background: #f5f1ec; border: 1px solid #ddd; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <span class="eyebrow">Tutorial Clientes · Guía de uso</span>
+      <h1>Cómo usarlo en cualquier proyecto</h1>
+      <p class="lead">Esta herramienta genera un <strong>tutorial interactivo HTML</strong>, offline y autocontenido, a partir de una demo preparada por un agente. La idea clave: la app entrega un <strong>contrato</strong> (<code>docs/demo/tutorial.manifest.json</code>); este repo lo valida, lo recorre y produce el <code>tutorial.html</code>.</p>
+    </header>
+
+    <section class="grid grid-3">
+      <div class="card">
+        <span class="pill ok">Entrada</span>
+        <h3 style="margin-top:10px">Contrato de demo</h3>
+        <p class="muted">Manifest JSON + capturas + datos demo deterministas + credenciales por variables de entorno.</p>
+      </div>
+      <div class="card">
+        <span class="pill ok">Proceso</span>
+        <h3 style="margin-top:10px">Validar → verificar → generar</h3>
+        <p class="muted">El CLI revisa el contrato, puede ejecutar los pasos con Playwright y construye el HTML.</p>
+      </div>
+      <div class="card">
+        <span class="pill ok">Salida</span>
+        <h3 style="margin-top:10px">Un solo HTML</h3>
+        <p class="muted">Con capturas embebidas, cursor animado, modo demo, paso a paso y práctica. Sin CDN.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>El modelo mental</h2>
+      <div class="grid grid-2" style="margin-top:14px">
+        <div>
+          <h3>Agente de la app</h3>
+          <p>Trabaja dentro del proyecto que quieres documentar. No genera el tutorial final: prepara la demo para que sea grabable y verificable.</p>
+          <ul>
+            <li>Crea datos demo deterministas (seed/reset).</li>
+            <li>Agrega <code>data-testid</code> estables.</li>
+            <li>Escribe <code>docs/demo/tutorial.manifest.json</code>.</li>
+            <li>Entrega capturas 1280×720 y <code>verify-report.json</code>.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Agente del tutorial (este repo)</h3>
+          <p>Consume el contrato. No inventa la UI: la recorre, la verifica y la empaqueta.</p>
+          <ul>
+            <li>Valida estructura, imágenes, rects y reglas.</li>
+            <li>Verifica que cada <code>expect</code> se cumpla.</li>
+            <li>Opcionalmente recaptura con Playwright.</li>
+            <li>Genera <code>tutorial.html</code> offline.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout" style="margin-top:14px">
+        <strong>Regla de oro:</strong> <code>tutorial.manifest.json</code> es la fuente de verdad. Si algo cambia en la app, se actualiza el manifest/las capturas y se regenera el HTML. No se edita el HTML final a mano como fuente.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Paso a paso</h2>
+      <div class="steps" style="margin-top:16px">
+
+        <div class="step">
+          <div>
+            <h3>Instala este repo</h3>
+            <p>En la máquina donde vas a generar tutoriales:</p>
+            <pre><code>git clone https://github.com/angelhdz84/tutorial_clientes.git
+cd tutorial_clientes
+npm install
+npx playwright install chromium   # opcional; si falla, usa Chrome del sistema</code></pre>
+            <p class="muted">Requiere Node 20+. En Windows, si Playwright no puede descargar navegador, configura <code>record.browser.executable_path</code> o usa Chrome instalado.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Dale el contrato al agente que construye la app</h3>
+            <p>Copia el contrato y pídelo explícitamente. El archivo listo para entregar está en:</p>
+            <pre><code>docs/demo-contract.md
+# o dentro de la skill
+skills/demo-tutorial/references/contract.md</code></pre>
+            <p>Prompt recomendado:</p>
+            <pre><code>Lee el archivo docs/demo-contract.md y prepara una demo reproducible para esta app.
+
+Reglas:
+- No toques producción, BD real, ni datos reales.
+- No pongas credenciales en el repo ni en el manifest; usa nombres de variables de entorno.
+- Crea datos demo deterministas, seed idempotente y comando de reset.
+- Agrega data-testid estables a los elementos del recorrido.
+- Genera docs/demo/tutorial.manifest.json, capturas 1280x720, tour por tarea y verify-report.json.
+- No entregues si demo:verify no pasa completo.
+
+Al final devuelve el handoff del §11 del contrato.</code></pre>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Lo que el agente de la app debe entregar</h3>
+            <div class="filetree">docs/demo/
+├── CONTRACT.md              # copia del contrato
+├── README.md                # arranque, reset, credenciales por env
+├── tutorial.manifest.json   # fuente de verdad máquina
+├── verify-report.json       # evidencia de verificación
+├── tour/&lt;task&gt;.md           # guion humano
+├── media/&lt;task&gt;/NN-slug.png # una captura por paso
+└── assets/                  # imágenes/fuentes locales</div>
+            <div class="callout danger" style="margin-top:12px">
+              <strong>No aceptes:</strong> credenciales literales, URLs externas/CDN, datos aleatorios, capturas sin verificación, o pasos sin <code>expect</code>.
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Trae la demo a este repo (o apunta a su ruta)</h3>
+            <p>Tienes dos opciones:</p>
+            <ul>
+              <li><strong>Copiar</strong> <code>docs/demo/</code> dentro de <code>projects/&lt;nombre&gt;/demo/</code> en este repo.</li>
+              <li><strong>Apuntar</strong> con <code>--manifest</code> a la ruta del manifest en el otro repo.</li>
+            </ul>
+            <pre><code># opción A: dentro de este repo
+projects/mi-app/demo/tutorial.manifest.json
+
+# opción B: ruta externa
+F:\ruta\otra-app\docs\demo\tutorial.manifest.json</code></pre>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Define las credenciales demo por entorno</h3>
+            <p>El manifest guarda <em>nombres</em> de variables, no valores. Exporta las variables antes de verificar/grabar:</p>
+            <pre><code># PowerShell
+$env:DEMO_USER="usuario@demo.local"
+$env:DEMO_PASS="Demo1234!"
+
+# bash
+export DEMO_USER="usuario@demo.local"
+export DEMO_PASS="Demo1234!"</code></pre>
+            <p class="muted">Los nombres deben coincidir con <code>accounts[].user_env</code> / <code>pass_env</code> o con <code>value_env</code> en los pasos.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Valida el contrato (sin navegador)</h3>
+            <pre><code>npx tsx src/cli/index.ts plan --project mi-app --manifest projects/mi-app/demo</code></pre>
+            <p>Comprueba: schema, tareas/pasos, capturas faltantes, rects, secretos literales, env vars y URLs externas. Si falla, corrige el manifest o pide al agente de la app que lo arregle.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Verifica en navegador</h3>
+            <p>Con la app demo levantada en su <code>base_url</code>:</p>
+            <pre><code>npx tsx src/cli/index.ts verify --project mi-app --manifest projects/mi-app/demo</code></pre>
+            <p>Esto recorre los pasos y comprueba <code>expect</code>, <code>testid</code>, textos visibles y navegación. Si un paso no se puede verificar, no se publica.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Graba capturas reales (opcional pero recomendado)</h3>
+            <p>Si quieres que este repo capture y derive rects reales:</p>
+            <pre><code>npx tsx src/cli/index.ts record --project mi-app --manifest projects/mi-app/demo</code></pre>
+            <p>Guarda capturas en <code>projects/mi-app/tasks/&lt;task&gt;/shots/</code>. El rect derivado por Playwright es más confiable que un rect escrito a mano.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Genera el tutorial HTML</h3>
+            <pre><code>npx tsx src/cli/index.ts build --project mi-app --manifest projects/mi-app/demo --html --out projects/mi-app/tutorial.html</code></pre>
+            <p>Resultado: un solo archivo <code>tutorial.html</code>, offline, con imágenes embebidas en base64, cursor, highlight, modos demo/paso a paso/práctica y soporte de movimiento reducido.</p>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h3>Revisa y entrega</h3>
+            <ul>
+              <li>Abre el HTML en navegador.</li>
+              <li>Prueba <span class="kbd">Espacio</span>, <span class="kbd">←</span>, <span class="kbd">→</span>, <span class="kbd">R</span>.</li>
+              <li>Revisa modo <strong>Probar yo</strong>.</li>
+              <li>Confirma que no hay peticiones externas en la pestaña Network.</li>
+              <li>Entrega el HTML o el repo según necesites.</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Estructura mínima del manifest</h2>
+      <p class="muted">Ejemplo recortado. El contrato completo está en <code>docs/demo-contract.md</code>.</p>
+      <pre><code>{
+  "contract": 1,
+  "app": {
+    "name": "Mi App",
+    "base_url": "http://127.0.0.1:8080",
+    "viewport": { "width": 1280, "height": 720 },
+    "locale": "es"
+  },
+  "auth": {
+    "route": "/login",
+    "login": {
+      "user": { "testid": "login-email" },
+      "pass": { "testid": "login-password" },
+      "submit": { "testid": "login-submit" }
+    },
+    "success": { "text": "Panel principal" }
+  },
+  "accounts": [
+    { "id": "admin", "role": "Administrador", "user_env": "DEMO_USER", "pass_env": "DEMO_PASS" }
+  ],
+  "tasks": [
+    {
+      "id": "login-admin",
+      "title": "Acceso",
+      "goal": "Entrar al sistema",
+      "role": "Administrador",
+      "account": "admin",
+      "start_route": "/login",
+      "steps": [
+        {
+          "id": "01-open",
+          "action": "goto",
+          "route": "/login",
+          "say": "Abre la pantalla de acceso.",
+          "hint": "Verás el formulario de entrada.",
+          "expect": { "text": "Iniciar sesión" },
+          "image": "01-open.png"
+        },
+        {
+          "id": "02-user",
+          "action": "type",
+          "target": { "testid": "login-email" },
+          "value_env": "DEMO_USER",
+          "say": "Escribe el usuario demo.",
+          "hint": "Campo usuario.",
+          "expect": { "text": "Iniciar sesión" },
+          "rect": { "x": 600, "y": 240, "w": 360, "h": 44 },
+          "image": "02-user.png"
+        }
+      ]
+    }
+  ]
+}</code></pre>
+    </section>
+
+    <section class="grid grid-2">
+      <div class="card">
+        <h2>Acciones soportadas</h2>
+        <table>
+          <thead><tr><th>Acción</th><th>Uso</th></tr></thead>
+          <tbody>
+            <tr><td><code>goto</code></td><td>Navega a una ruta.</td></tr>
+            <tr><td><code>type</code></td><td>Escribe en un campo. Usa <code>value_env</code> para credenciales.</td></tr>
+            <tr><td><code>click</code></td><td>Hace clic en un target.</td></tr>
+            <tr><td><code>focus</code></td><td>Solo señala/explica una zona; no interactúa.</td></tr>
+            <tr><td><code>select</code></td><td>Selecciona una opción.</td></tr>
+            <tr><td><code>press</code></td><td>Envía una tecla.</td></tr>
+            <tr><td><code>hover</code> / <code>scroll</code></td><td>Interacciones de apoyo.</td></tr>
+            <tr><td><code>wait</code> / <code>expect</code></td><td>Espera o verificación.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Errores comunes</h2>
+        <table>
+          <thead><tr><th>Síntoma</th><th>Arreglo</th></tr></thead>
+          <tbody>
+            <tr><td>Falta captura</td><td>Genera PNG en <code>media/&lt;task&gt;/</code> o ejecuta <code>record</code>.</td></tr>
+            <tr><td>Focus sin target/rect</td><td>Agrega <code>target</code>, <code>highlight[]</code> o <code>rect</code>.</td></tr>
+            <tr><td>Expect falla</td><td>Usa texto estable o <code>data-testid</code>; congela datos demo.</td></tr>
+            <tr><td>HTML pide recursos externos</td><td>Mueve assets a local y embebe; no CDN.</td></tr>
+            <tr><td>Credencial expuesta</td><td>Cambia <code>value</code> por <code>value_env</code>; quita literales.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Checklist rápido antes de entregar</h2>
+      <ul>
+        <li><code>plan --manifest</code> pasa sin errores.</li>
+        <li><code>verify --manifest</code> pasa con app demo arriba.</li>
+        <li><code>build --manifest --html</code> genera el archivo final.</li>
+        <li>El HTML abre offline y no hace requests externas.</li>
+        <li>Los datos son demo; no hay secretos ni información real.</li>
+        <li>Los pasos cubren un flujo corto (3–7 min) y terminan en pantalla válida.</li>
+      </ul>
+      <div class="callout" style="margin-top:12px">
+        <strong>Tip:</strong> para pedirle la demo a otro agente, usa la Skill <code>skills/demo-tutorial</code> o entrega directamente <code>docs/demo-contract.md</code>. El contrato es lo que hace que funcione en cualquier proyecto.
+      </div>
+    </section>
+
+    <p class="footer">Generado para Tutorial Clientes · flujo manifest → verificación → tutorial.html offline.</p>
+  </div>
+</body>
+</html>
