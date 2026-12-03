@@ -1,0 +1,582 @@
+{
+  "contract": 1,
+  "dataset": "jimena-demo-v1",
+  "git_sha": "8e4d0117eef3cdc108d1aa5a476b947c80d0deae",
+  "ran_at": "2026-12-01T18:53:34.488Z",
+  "ok": true,
+  "tasks": [
+    {
+      "id": "acceso-contador",
+      "ok": true,
+      "steps": [
+        {
+          "id": "01-abrir",
+          "ok": true,
+          "ms": 483
+        },
+        {
+          "id": "02-usuario",
+          "ok": true,
+          "ms": 168
+        },
+        {
+          "id": "03-clave",
+          "ok": true,
+          "ms": 166
+        },
+        {
+          "id": "04-entrar",
+          "ok": true,
+          "ms": 1207
+        }
+      ]
+    },
+    {
+      "id": "acceso-cajero",
+      "ok": true,
+      "steps": [
+        {
+          "id": "01-abrir",
+          "ok": true,
+          "ms": 425
+        },
+        {
+          "id": "02-modo-pin",
+          "ok": true,
+          "ms": 364
+        },
+        {
+          "id": "03-tienda",
+          "ok": true,
+          "ms": 159
+        },
+        {
+          "id": "04-teclado",
+          "ok": true,
+          "ms": 155
+        },
+        {
+          "id": "05-volver",
+          "ok": true,
+          "ms": 355
+        },
+        {
+          "id": "06-usuario",
+          "ok": true,
+          "ms": 169
+        },
+        {
+          "id": "07-clave",
+          "ok": true,
+          "ms": 170
+        },
+        {
+          "id": "08-entrar",
+          "ok": true,
+          "ms": 1247
+        }
+      ]
+    },
+    {
+      "id": "panel-negocio",
+      "ok": true,
+      "steps": [
+        {
+          "id": "01-abrir",
+          "ok": true,
+          "ms": 471
+        },
+        {
+          "id": "02-accesos",
+          "ok": true,
+          "ms": 157
+        },
+        {
+          "id": "03-monedas",
+          "ok": true,
+          "ms": 159
+        },
+        {
+          "id": "04-actividad",
+          "ok": true,
+          "ms": 159
+        }
+      ]
+    },
+    {
+      "id": "inventario-consulta",
+      "ok": true,
+      "steps": [
+        {
+          "id": "01-abrir",
+          "ok": true,
+          "ms": 482
+        },
+        {
+          "id": "02-buscar",
+          "ok": true,
+          "ms": 164
+        },
+        {
+          "id": "03-tabla",
+          "ok": true,
+          "ms": 434
+        },
+        {
+          "id": "04-exportar",
+          "ok": true,
+          "ms": 584
+        }
+      ]
+    },
+    {
+      "id": "pos-venta-cup",
+      "ok": true,
+      "steps": [
+        {
+          "id": "01-abrir",
+          "ok": true,
+          "ms": 567
+        },
+        {
+          "id": "02-buscar",
+          "ok": true,
+          "ms": 163
+        },
+        {
+          "id": "03-agregar",
+          "ok": true,
+          "ms": 356
+        },
+        {
+          "id": "04-cobrar",
+          "ok": true,
+          "ms": 968
+        },
+        {
+          "id": "05-anadir-pago",
+          "ok": true,
+          "ms": 173
+        },
+        {
+          "id": "06-monto",
+          "ok": true,
+          "ms": 156
+        },
+        {
+          "id": "07-confirmar-pago",
+          "ok": true,
+          "ms": 161
+        },
+        {
+          "id": "08-confirmar",
+          "ok": true,
+          "ms": 640
+        }
+      ]
+    },
+    {
+      "id": "pos-pago-mixto",
+      "ok": true,
+      "steps": [
+        {
+          "id": "01-abrir",
+          "ok": true,
+          "ms": 504
+        },
+        {
+          "id": "02-buscar",
+          "ok": true,
+          "ms": 162
+        },
+        {
+          "id": "03-agregar",
+          "ok": true,
+          "ms": 345
+        },
+        {
+          "id": "04-cobrar",
+          "ok": true,
+          "ms": 973
+        },
+        {
+          "id": "05-cup",
+          "ok": true,
+          "ms": 171
+        },
+        {
+          "id": "06-monto-cup",
+          "ok": true,
+          "ms": 157
+        },
+        {
+          "id": "07-usd",
+          "ok": true,
+          "ms": 334
+        },
+        {
+          "id": "08-monto-usd",
+          "ok": true,
+          "ms": 161
+        },
+        {
+          "id": "09-confirmar-pago",
+          "ok": true,
+          "ms": 157
+        },
+        {
+          "id": "10-confirmar",
+          "ok": true,
+          "ms": 647
+        }
+      ]
+    },
+    {
+      "id": "recepcion-boleta",
+      "ok": true,
+      "steps": [
+        {
+          "id": "01-abrir",
+          "ok": true,
+          "ms": 472
+        },
+        {
+          "id": "02-folio",
+          "ok": true,
+          "ms": 161
+        },
+        {
+          "id": "03-firma",
+          "ok": true,
+          "ms": 170
+        },
+        {
+          "id": "04-linea",
+          "ok": true,
+          "ms": 171
+        },
+        {
+          "id": "05-revisar",
+          "ok": true,
+          "ms": 155
+        }
+      ]
+    },
+    {
+      "id": "cierre-turno",
+      "ok": true,
+      "steps": [
+        {
+          "id": "01-abrir",
+          "ok": true,
+          "ms": 447
+        },
+        {
+          "id": "02-esperado",
+          "ok": true,
+          "ms": 152
+        },
+        {
+          "id": "03-contado",
+          "ok": true,
+          "ms": 862
+        },
+        {
+          "id": "04-motivo",
+          "ok": true,
+          "ms": 869
+        },
+        {
+          "id": "05-revisar",
+          "ok": true,
+          "ms": 370
+        },
+        {
+          "id": "06-cerrar",
+          "ok": true,
+          "ms": 1080
+        }
+      ]
+    },
+    {
+      "id": "ventas-historial",
+      "ok": true,
+      "steps": [
+        {
+          "id": "01-abrir",
+          "ok": true,
+          "ms": 501
+        },
+        {
+          "id": "02-tabla",
+          "ok": true,
+          "ms": 158
+        },
+        {
+          "id": "03-exportar",
+          "ok": true,
+          "ms": 158
+        },
+        {
+          "id": "04-exportar",
+          "ok": true,
+          "ms": 587
+        }
+      ]
+    },
+    {
+      "id": "gastos-consulta",
+      "ok": true,
+      "steps": [
+        {
+          "id": "01-abrir",
+          "ok": true,
+          "ms": 492
+        },
+        {
+          "id": "02-tabla",
+          "ok": true,
+          "ms": 159
+        },
+        {
+          "id": "03-total",
+          "ok": true,
+          "ms": 154
+        },
+        {
+          "id": "04-exportar",
+          "ok": true,
+          "ms": 536
+        }
+      ]
+    },
+    {
+      "id": "rrhh-nomina",
+      "ok": true,
+      "steps": [
+        {
+          "id": "01-abrir",
+          "ok": true,
+          "ms": 527
+        },
+        {
+          "id": "02-vista",
+          "ok": true,
+          "ms": 483
+        },
+        {
+          "id": "03-total",
+          "ok": true,
+          "ms": 154
+        },
+        {
+          "id": "04-exportar",
+          "ok": true,
+          "ms": 581
+        }
+      ]
+    },
+    {
+      "id": "reportes-financieros",
+      "ok": true,
+      "steps": [
+        {
+          "id": "01-abrir",
+          "ok": true,
+          "ms": 2202
+        },
+        {
+          "id": "02-flujo",
+          "ok": true,
+          "ms": 1279
+        },
+        {
+          "id": "03-resultados",
+          "ok": true,
+          "ms": 365
+        },
+        {
+          "id": "04-excel",
+          "ok": true,
+          "ms": 156
+        },
+        {
+          "id": "05-pdf",
+          "ok": true,
+          "ms": 509
+        }
+      ]
+    },
+    {
+      "id": "clientes-ficha",
+      "ok": true,
+      "steps": [
+        {
+          "id": "01-abrir",
+          "ok": true,
+          "ms": 451
+        },
+        {
+          "id": "02-lista",
+          "ok": true,
+          "ms": 159
+        },
+        {
+          "id": "03-abrir",
+          "ok": true,
+          "ms": 360
+        },
+        {
+          "id": "04-compras",
+          "ok": true,
+          "ms": 157
+        },
+        {
+          "id": "05-nuevo",
+          "ok": true,
+          "ms": 153
+        }
+      ]
+    },
+    {
+      "id": "configuracion-tasas",
+      "ok": true,
+      "steps": [
+        {
+          "id": "01-abrir",
+          "ok": true,
+          "ms": 456
+        },
+        {
+          "id": "02-tasas",
+          "ok": true,
+          "ms": 355
+        },
+        {
+          "id": "03-tabla",
+          "ok": true,
+          "ms": 158
+        },
+        {
+          "id": "04-nomina",
+          "ok": true,
+          "ms": 367
+        },
+        {
+          "id": "05-reglas",
+          "ok": true,
+          "ms": 153
+        }
+      ]
+    },
+    {
+      "id": "catalogo-producto",
+      "ok": true,
+      "steps": [
+        {
+          "id": "01-abrir",
+          "ok": true,
+          "ms": 445
+        },
+        {
+          "id": "02-nombre",
+          "ok": true,
+          "ms": 157
+        },
+        {
+          "id": "03-variantes",
+          "ok": true,
+          "ms": 155
+        },
+        {
+          "id": "04-guardar",
+          "ok": true,
+          "ms": 159
+        }
+      ]
+    },
+    {
+      "id": "importar-productos",
+      "ok": true,
+      "steps": [
+        {
+          "id": "01-abrir",
+          "ok": true,
+          "ms": 1110
+        },
+        {
+          "id": "02-plantilla",
+          "ok": true,
+          "ms": 155
+        },
+        {
+          "id": "03-archivo",
+          "ok": true,
+          "ms": 158
+        },
+        {
+          "id": "04-analizar",
+          "ok": true,
+          "ms": 154
+        }
+      ]
+    },
+    {
+      "id": "produccion-lotes",
+      "ok": true,
+      "steps": [
+        {
+          "id": "01-abrir",
+          "ok": true,
+          "ms": 461
+        },
+        {
+          "id": "02-lotes",
+          "ok": true,
+          "ms": 155
+        },
+        {
+          "id": "03-avanzar",
+          "ok": true,
+          "ms": 166
+        },
+        {
+          "id": "04-ficha",
+          "ok": true,
+          "ms": 712
+        },
+        {
+          "id": "05-nuevo",
+          "ok": true,
+          "ms": 153
+        }
+      ]
+    },
+    {
+      "id": "compras-proveedores",
+      "ok": true,
+      "steps": [
+        {
+          "id": "01-abrir",
+          "ok": true,
+          "ms": 462
+        },
+        {
+          "id": "02-proveedores",
+          "ok": true,
+          "ms": 182
+        },
+        {
+          "id": "03-fila",
+          "ok": true,
+          "ms": 156
+        },
+        {
+          "id": "04-ordenes",
+          "ok": true,
+          "ms": 366
+        }
+      ]
+    }
+  ]
+}

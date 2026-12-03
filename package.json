@@ -32,6 +32,7 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@types/node": "^22.10.0",
     "@types/react": "^18.3.12",
     "tsx": "^4.19.2",

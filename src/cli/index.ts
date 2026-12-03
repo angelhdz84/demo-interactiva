@@ -15,7 +15,7 @@ import { verifyProject } from "../verify/verify.js";
 import { loadManifest, findProjectManifest } from "../demo/manifest.js";
 import { validateManifest } from "../demo/validate.js";
 import { runTask } from "../demo/run.js";
-import { buildTutorialHtml } from "../render/html/build-html.js";
+import { buildTutorialHtml, buildTutorialFolder } from "../render/html/build-html.js";
 
 const program = new Command();
 program
@@ -162,15 +162,27 @@ program
   .requiredOption("--project <name>", "Proyecto")
   .option("--task <id>", "Id de tarea (modo config legacy)")
   .option("--manifest <path>", "Ruta al tutorial.manifest.json")
-  .option("--html", "Generar tutorial.html desde manifest", false)
-  .option("--out <path>", "Ruta de salida HTML")
+  .option("--html", "Generar tutorial desde manifest", false)
+  .option("--single", "Un solo archivo HTML con todo embebido", false)
+  .option("--out <path>", "Carpeta de salida (o archivo .html con --single)")
   .action(async (opts) => {
     const manifestLoaded = loadManifest(opts.project, opts.manifest);
     if (manifestLoaded && (opts.html || !opts.task)) {
-      const result = await buildTutorialHtml(manifestLoaded, opts.out ? path.resolve(opts.out) : undefined);
+      const out = opts.out ? path.resolve(opts.out) : undefined;
+      const single = Boolean(opts.single) || (out ? path.extname(out).toLowerCase() === ".html" : false);
+      const result = single
+        ? await buildTutorialHtml(manifestLoaded, out)
+        : await buildTutorialFolder(manifestLoaded, out);
       console.log(
         JSON.stringify(
-          { tutorial_html: result.out, scenes: result.scenes, chapters: result.chapters, bytes: result.bytes },
+          {
+            salida: result.out,
+            modo: single ? "archivo-unico" : "carpeta",
+            scenes: result.scenes,
+            chapters: result.chapters,
+            media: result.media ?? null,
+            bytes: result.bytes
+          },
           null,
           2
         )

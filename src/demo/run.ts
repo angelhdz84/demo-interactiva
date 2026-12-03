@@ -47,10 +47,9 @@ function absoluteUrl(manifest: Manifest, route: string): string {
 function withDemoMode(manifest: Manifest, url: string): string {
   const param = manifest.demo.mode_param;
   if (!param) return url;
-  const sep = param.includes("?") ? "&" : "?";
   const clean = param.startsWith("?") ? param.slice(1) : param;
   if (!clean) return url;
-  return url.includes("?") ? `${url}&${clean}` : `${url}${sep}${clean}`;
+  return url.includes("?") ? `${url}&${clean}` : `${url}?${clean}`;
 }
 
 function locatorFor(page: Page, target: NonNullable<DemoStep["target"]>) {
@@ -120,6 +119,9 @@ async function login(page: Page, manifest: Manifest, account: Account | null): P
   if (auth.success?.text) {
     await page.getByText(auth.success.text, { exact: false }).first().waitFor({ timeout: 20000 });
   }
+  if (auth.success?.testid) {
+    await page.getByTestId(auth.success.testid).first().waitFor({ timeout: 20000, state: "visible" });
+  }
   if (auth.success?.url) {
     await page.waitForURL((u) => u.toString().includes(auth.success!.url!), { timeout: 20000 });
   }
@@ -160,61 +162,76 @@ export async function runTask(
       const started = Date.now();
       const result: StepRun = { id: step.id, action: step.action, ok: false, ms: 0 };
       try {
-        switch (step.action) {
-          case "goto":
-            await page.goto(withDemoMode(manifest, absoluteUrl(manifest, step.route!)), { waitUntil: "domcontentloaded" });
-            break;
-          case "type": {
-            const value = resolveStepValue(step) ?? "";
-            if (value === "" && step.value_env) throw new Error(`Variable vacía: ${step.value_env}`);
-            const locator = locatorFor(page, step.target!);
-            if (capture) {
-              await locator.fill("", { timeout: 15000 });
-              await locator.pressSequentially(value, { delay: 70, timeout: 30000 });
-            } else {
-              await locator.fill(value, { timeout: 15000 });
-            }
-            result.value = step.secret ? "[secret]" : value;
-            break;
-          }
-          case "click": {
-            const locator = locatorFor(page, step.target!);
-            if (capture) {
-              const box = await locator.first().boundingBox();
-              if (box) {
-                await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
-                await page.waitForTimeout(300);
+        // El rect se toma antes de actuar: al confirmar una venta o cerrar un modal el objetivo desaparece.
+        if (step.action !== "goto") result.rect = await boxOf(page, step);
+        let actionError: unknown = null;
+        try {
+          switch (step.action) {
+            case "goto":
+              await page.goto(withDemoMode(manifest, absoluteUrl(manifest, step.route!)), { waitUntil: "domcontentloaded" });
+              break;
+            case "type": {
+              const value = resolveStepValue(step) ?? "";
+              if (value === "" && step.value_env) throw new Error(`Variable vacía: ${step.value_env}`);
+              const locator = locatorFor(page, step.target!);
+              if (capture) {
+                await locator.fill("", { timeout: 15000 });
+                await locator.pressSequentially(value, { delay: 70, timeout: 30000 });
+              } else {
+                await locator.fill(value, { timeout: 15000 });
               }
+              result.value = step.secret ? "[secret]" : value;
+              break;
             }
-            await locator.click({ timeout: 15000 });
-            break;
+            case "click": {
+              const locator = locatorFor(page, step.target!);
+              if (capture) {
+                const box = await locator.first().boundingBox();
+                if (box) {
+                  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
+                  await page.waitForTimeout(300);
+                }
+              }
+              await locator.click({ timeout: 15000 });
+              break;
+            }
+            case "select":
+              await locatorFor(page, step.target!).selectOption(resolveStepValue(step) ?? "", { timeout: 15000 });
+              break;
+            case "press":
+              await locatorFor(page, step.target!).press(resolveStepValue(step) ?? "Enter", { timeout: 15000 });
+              break;
+            case "hover":
+              await locatorFor(page, step.target!).hover({ timeout: 15000 });
+              break;
+            case "scroll":
+              await locatorFor(page, step.target!).scrollIntoViewIfNeeded({ timeout: 15000 });
+              break;
+            case "focus":
+              break;
+            case "wait":
+              await waitFor(page, step.wait_for);
+              break;
+            case "expect":
+              break;
           }
-          case "select":
-            await locatorFor(page, step.target!).selectOption(resolveStepValue(step) ?? "", { timeout: 15000 });
-            break;
-          case "press":
-            await locatorFor(page, step.target!).press(resolveStepValue(step) ?? "Enter", { timeout: 15000 });
-            break;
-          case "hover":
-            await locatorFor(page, step.target!).hover({ timeout: 15000 });
-            break;
-          case "scroll":
-            await locatorFor(page, step.target!).scrollIntoViewIfNeeded({ timeout: 15000 });
-            break;
-          case "focus":
-            break;
-          case "wait":
-            await waitFor(page, step.wait_for);
-            break;
-          case "expect":
-            break;
+        } catch (err) {
+          actionError = err;
         }
 
         await waitFor(page, step.wait_for);
         await page.waitForTimeout(capture ? Math.max(waitAfter, 700) : 150);
-        await checkExpect(page, step);
+        try {
+          await checkExpect(page, step);
+        } catch (expectErr) {
+          throw actionError ?? expectErr;
+        }
+        if (actionError) {
+          const msg = actionError instanceof Error ? actionError.message : String(actionError);
+          if (!/intercepts pointer events|not visible/i.test(msg)) throw actionError;
+        }
 
-        result.rect = await boxOf(page, step);
+        if (!result.rect) result.rect = await boxOf(page, step);
         if (capture && options.shotsDir) {
           const file = `${String(index + 1).padStart(2, "0")}-${step.action}.png`;
           await page.screenshot({ path: path.join(options.shotsDir, file), fullPage: false });

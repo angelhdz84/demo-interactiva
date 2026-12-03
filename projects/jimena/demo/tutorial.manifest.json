@@ -3,176 +3,2215 @@
   "app": {
     "name": "JSM Oriente",
     "base_url": "http://127.0.0.1:8080",
-    "viewport": { "width": 1280, "height": 720 },
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
     "locale": "es-CU",
     "theme": "light",
     "subtitle": "Tutorial interactivo · Demo"
   },
+  "run": {
+    "start": "Iniciar ERP.bat",
+    "stop": "detener los procesos nginx, php-cgi y mysqld del paquete portable",
+    "healthcheck": "/login",
+    "notes": "ERP portable en F:\\REPOSITORIOS GitHUB\\Jimena\\output\\erp-portable. Requiere MySQL, PHP-CGI y Nginx del paquete. Credenciales solo por variables de entorno."
+  },
   "demo": {
     "dataset": "jimena-demo-v1",
-    "reset": "php artisan demo:reset",
-    "frozen_date": "2026-11-22"
+    "reset": "php artisan migrate:fresh --seed --force --no-interaction",
+    "frozen_date": "2026-11-28",
+    "mode_param": "?demo=1"
   },
   "auth": {
     "route": "/login",
     "login": {
-      "user": { "testid": "login-email" },
-      "pass": { "testid": "login-password" },
-      "submit": { "testid": "login-submit" }
+      "user": {
+        "testid": "login-email"
+      },
+      "pass": {
+        "testid": "login-password"
+      },
+      "submit": {
+        "testid": "login-submit"
+      }
     },
-    "success": { "text": "Panel del negocio" }
+    "success": {
+      "testid": "sidebar-tienda"
+    }
   },
   "accounts": [
-    { "id": "contador", "role": "Contador", "user_env": "DEMO_USER", "pass_env": "DEMO_PASS" }
+    {
+      "id": "contador",
+      "role": "Contador",
+      "user_env": "DEMO_CONTADOR_USER",
+      "pass_env": "DEMO_CONTADOR_PASS"
+    },
+    {
+      "id": "cajero",
+      "role": "Cajero",
+      "user_env": "DEMO_CAJERO_USER",
+      "pass_env": "DEMO_CAJERO_PASS"
+    },
+    {
+      "id": "admin",
+      "role": "Administrador",
+      "user_env": "DEMO_ADMIN_USER",
+      "pass_env": "DEMO_ADMIN_PASS"
+    }
   ],
   "tasks": [
     {
-      "id": "login-contador",
-      "title": "Acceso al sistema",
-      "goal": "Entrar al sistema como contador",
+      "id": "acceso-contador",
+      "title": "Entrar como contador",
+      "goal": "Acceder al ERP con usuario y contraseña",
       "role": "Contador",
-      "account": "contador",
       "start_route": "/login",
-      "media": "media/login-contador/",
       "steps": [
         {
-          "id": "login-open",
+          "id": "01-abrir",
           "action": "goto",
+          "say": "Abre la pantalla de acceso. Aquí empieza todo el recorrido por el ERP.",
+          "hint": "Formulario de usuario y contraseña.",
           "route": "/login",
-          "title": "Abre el acceso",
-          "say": "La pantalla de acceso es la puerta al ERP. Observa la marca, las tasas del día y el formulario de entrada.",
-          "hint": "En la demo usarás una cuenta de Contador.",
-          "expect": { "text": "Usuario o correo" },
-          "image": "01-login-open.png"
+          "expect": {
+            "testid": "login-email"
+          },
+          "image": "01-goto.png"
         },
         {
-          "id": "login-user",
+          "id": "02-usuario",
           "action": "type",
-          "target": { "testid": "login-email" },
-          "value_env": "DEMO_USER",
-          "title": "Escribe tu usuario",
-          "say": "Escribe el correo de la cuenta demo. El cursor se coloca en el campo y el texto aparece letra a letra.",
-          "hint": "Campo: Usuario o correo.",
-          "expect": { "text": "Usuario o correo" },
-          "rect": { "x": 663, "y": 197, "w": 365, "h": 44 },
-          "image": "02-login-user.png"
-        },
-        {
-          "id": "login-pass",
-          "action": "type",
-          "target": { "testid": "login-password" },
-          "value_env": "DEMO_PASS",
+          "say": "Escribe tu correo. El sistema reconoce el rol al entrar.",
+          "hint": "Campo Usuario o correo.",
+          "target": {
+            "testid": "login-email"
+          },
+          "value_env": "DEMO_CONTADOR_USER",
           "secret": true,
-          "title": "Escribe tu contraseña",
-          "say": "Completa la contraseña. El sistema la oculta con puntos para proteger lo que escribes.",
-          "hint": "Campo: Contraseña.",
-          "expect": { "text": "Contraseña" },
-          "rect": { "x": 663, "y": 282, "w": 365, "h": 44 },
-          "image": "03-login-pass.png"
+          "expect": {
+            "testid": "login-email"
+          },
+          "image": "02-type.png",
+          "rect": {
+            "x": 663,
+            "y": 197,
+            "w": 365,
+            "h": 44
+          }
         },
         {
-          "id": "login-submit",
+          "id": "03-clave",
+          "action": "type",
+          "say": "Completa la contraseña. Los puntos protegen lo que escribes.",
+          "hint": "Campo Contraseña.",
+          "target": {
+            "testid": "login-password"
+          },
+          "value_env": "DEMO_CONTADOR_PASS",
+          "secret": true,
+          "expect": {
+            "testid": "login-password"
+          },
+          "image": "03-type.png",
+          "rect": {
+            "x": 663,
+            "y": 282,
+            "w": 365,
+            "h": 44
+          }
+        },
+        {
+          "id": "04-entrar",
           "action": "click",
-          "target": { "testid": "login-submit" },
-          "title": "Pulsa Entrar",
-          "say": "Pulsa Entrar. El ERP valida las credenciales y lleva al usuario a la pantalla que corresponde a su rol.",
-          "hint": "Botón: Entrar.",
-          "expect": { "text": "Panel del negocio" },
-          "rect": { "x": 663, "y": 390, "w": 365, "h": 52 },
-          "image": "04-login-submit.png"
+          "say": "Pulsa Entrar. El ERP lleva a cada persona a su pantalla inicial.",
+          "hint": "Botón Entrar.",
+          "target": {
+            "testid": "login-submit"
+          },
+          "expect": {
+            "testid": "sidebar-tienda"
+          },
+          "image": "04-click.png",
+          "rect": {
+            "x": 663,
+            "y": 390,
+            "w": 365,
+            "h": 52
+          }
         }
-      ]
+      ],
+      "media": "media/acceso-contador/"
     },
     {
-      "id": "dashboard-resumen",
-      "title": "Panel del negocio",
-      "goal": "Revisar el resumen del panel principal",
+      "id": "acceso-cajero",
+      "title": "Entrar como cajero",
+      "goal": "Conocer el acceso por PIN y entrar al punto de venta",
+      "role": "Cajero",
+      "start_route": "/login",
+      "steps": [
+        {
+          "id": "01-abrir",
+          "action": "goto",
+          "say": "Abre el acceso. El cajero puede entrar con PIN de tienda o con su correo.",
+          "hint": "Pantalla de acceso.",
+          "route": "/login",
+          "expect": {
+            "testid": "login-email"
+          },
+          "image": "01-goto.png"
+        },
+        {
+          "id": "02-modo-pin",
+          "action": "click",
+          "say": "Mira Entrar con PIN de tienda. Aparece el selector de tienda y el teclado en pantalla.",
+          "hint": "Botón bajo el formulario.",
+          "target": {
+            "testid": "login-mode-pin"
+          },
+          "expect": {
+            "testid": "login-tienda"
+          },
+          "image": "02-click.png",
+          "rect": {
+            "x": 663,
+            "y": 484,
+            "w": 365,
+            "h": 52
+          }
+        },
+        {
+          "id": "03-tienda",
+          "action": "focus",
+          "say": "El PIN pertenece a una tienda concreta. Primero eliges la tienda.",
+          "hint": "Lista Tienda.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "login-tienda"
+              },
+              "label": "login-tienda",
+              "rect": {
+                "x": 663,
+                "y": 99,
+                "w": 365,
+                "h": 44
+              }
+            }
+          ],
+          "expect": {
+            "testid": "login-tienda"
+          },
+          "image": "03-focus.png",
+          "rect": {
+            "x": 663,
+            "y": 99,
+            "w": 365,
+            "h": 44
+          }
+        },
+        {
+          "id": "04-teclado",
+          "action": "focus",
+          "say": "El teclado evita escribir el PIN en un teclado compartido.",
+          "hint": "Teclado numérico.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "login-pin"
+              },
+              "label": "login-pin",
+              "rect": {
+                "x": 663,
+                "y": 192,
+                "w": 365,
+                "h": 44
+              }
+            }
+          ],
+          "expect": {
+            "testid": "login-pin"
+          },
+          "image": "04-focus.png",
+          "rect": {
+            "x": 663,
+            "y": 192,
+            "w": 365,
+            "h": 44
+          }
+        },
+        {
+          "id": "05-volver",
+          "action": "click",
+          "say": "Vuelve a Entrar con usuario y clave para continuar con la cuenta demo.",
+          "hint": "Enlace bajo el teclado.",
+          "target": {
+            "testid": "login-mode-clave"
+          },
+          "expect": {
+            "testid": "login-email"
+          },
+          "image": "05-click.png",
+          "rect": {
+            "x": 769,
+            "y": 612,
+            "w": 154,
+            "h": 44
+          }
+        },
+        {
+          "id": "06-usuario",
+          "action": "type",
+          "say": "Escribe tu correo de cajero.",
+          "hint": "Campo Usuario o correo.",
+          "target": {
+            "testid": "login-email"
+          },
+          "value_env": "DEMO_CAJERO_USER",
+          "secret": true,
+          "expect": {
+            "testid": "login-email"
+          },
+          "image": "06-type.png",
+          "rect": {
+            "x": 663,
+            "y": 197,
+            "w": 365,
+            "h": 44
+          }
+        },
+        {
+          "id": "07-clave",
+          "action": "type",
+          "say": "Completa tu contraseña.",
+          "hint": "Campo Contraseña.",
+          "target": {
+            "testid": "login-password"
+          },
+          "value_env": "DEMO_CAJERO_PASS",
+          "secret": true,
+          "expect": {
+            "testid": "login-password"
+          },
+          "image": "07-type.png",
+          "rect": {
+            "x": 663,
+            "y": 282,
+            "w": 365,
+            "h": 44
+          }
+        },
+        {
+          "id": "08-entrar",
+          "action": "click",
+          "say": "Pulsa Entrar. El cajero llega directo al punto de venta.",
+          "hint": "Botón Entrar.",
+          "target": {
+            "testid": "login-submit"
+          },
+          "expect": {
+            "testid": "pos"
+          },
+          "image": "08-click.png",
+          "rect": {
+            "x": 663,
+            "y": 390,
+            "w": 365,
+            "h": 52
+          }
+        }
+      ],
+      "media": "media/acceso-cajero/"
+    },
+    {
+      "id": "panel-negocio",
+      "title": "Leer el panel del negocio",
+      "goal": "Revisar indicadores, monedas y actividad reciente",
       "role": "Contador",
       "account": "contador",
       "start_route": "/dashboard",
-      "media": "media/dashboard-resumen/",
       "steps": [
         {
-          "id": "dashboard-open",
+          "id": "01-abrir",
           "action": "goto",
+          "say": "El Panel del negocio reúne el estado del día en una sola pantalla.",
+          "hint": "Pantalla inicial de Contador y Administrador.",
           "route": "/dashboard",
-          "title": "Entra al panel",
-          "say": "El Panel del negocio reúne la actividad del día, los indicadores clave y los avisos importantes.",
-          "hint": "Esta es la pantalla inicial de Contador y Administrador.",
-          "expect": { "text": "Panel del negocio" },
-          "image": "01-dashboard-open.png"
+          "expect": {
+            "testid": "panel"
+          },
+          "image": "01-goto.png"
         },
         {
-          "id": "dashboard-context",
+          "id": "02-accesos",
           "action": "focus",
-          "title": "Comprueba el contexto",
-          "say": "El saludo, la fecha y la tienda indican exactamente qué periodo estás viendo.",
-          "hint": "Mira la zona superior del panel.",
-          "expect": { "text": "Panel del negocio" },
-          "rect": { "x": 286, "y": 112, "w": 560, "h": 94 },
-          "image": "01-dashboard-open.png"
+          "say": "Los accesos rápidos llevan a las tareas más frecuentes.",
+          "hint": "Zona de accesos.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "accesos"
+              },
+              "label": "accesos",
+              "rect": {
+                "x": 272,
+                "y": 1081,
+                "w": 984,
+                "h": 82
+              }
+            }
+          ],
+          "expect": {
+            "testid": "accesos"
+          },
+          "image": "02-focus.png",
+          "rect": {
+            "x": 272,
+            "y": 1081,
+            "w": 984,
+            "h": 82
+          }
         },
         {
-          "id": "dashboard-sales",
+          "id": "03-monedas",
           "action": "focus",
-          "title": "Revisa las ventas",
-          "say": "Este indicador suma las ventas del periodo seleccionado. En la demo aparece en cero porque aún no hay cobros.",
-          "hint": "Tarjeta VENTAS.",
-          "expect": { "text": "Ventas" },
-          "rect": { "x": 286, "y": 246, "w": 196, "h": 142 },
-          "image": "01-dashboard-open.png"
+          "say": "El desglose separa CUP, Zelle, USD y EUR sin mezclarlos.",
+          "hint": "Tarjeta de monedas.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "monedas"
+              },
+              "label": "monedas",
+              "rect": {
+                "x": 958,
+                "y": 426,
+                "w": 273,
+                "h": 76
+              }
+            }
+          ],
+          "expect": {
+            "testid": "monedas"
+          },
+          "image": "03-focus.png",
+          "rect": {
+            "x": 958,
+            "y": 426,
+            "w": 273,
+            "h": 76
+          }
         },
         {
-          "id": "dashboard-ticket",
+          "id": "04-actividad",
           "action": "focus",
-          "title": "Consulta el ticket promedio",
-          "say": "El ticket promedio muestra cuánto vale cada venta en promedio. Sirve para detectar cambios en el comportamiento de compra.",
-          "hint": "Tarjeta TICKET PROMEDIO.",
-          "expect": { "text": "Ticket promedio" },
-          "rect": { "x": 498, "y": 246, "w": 196, "h": 142 },
-          "image": "01-dashboard-open.png"
-        },
-        {
-          "id": "dashboard-transactions",
-          "action": "focus",
-          "title": "Cuenta las transacciones",
-          "say": "Aquí ves cuántas ventas se registraron. Es útil para contrastar el total vendido con la cantidad de operaciones.",
-          "hint": "Tarjeta TRANSACCIONES.",
-          "expect": { "text": "Transacciones" },
-          "rect": { "x": 710, "y": 246, "w": 196, "h": 142 },
-          "image": "01-dashboard-open.png"
-        },
-        {
-          "id": "dashboard-stock",
-          "action": "focus",
-          "title": "Atiende el stock bajo",
-          "say": "El aviso de stock bajo prioriza los productos que necesitan revisión antes de seguir vendiendo.",
-          "hint": "Tarjeta STOCK BAJO.",
-          "expect": { "text": "Stock bajo" },
-          "rect": { "x": 922, "y": 246, "w": 196, "h": 142 },
-          "image": "01-dashboard-open.png"
-        },
-        {
-          "id": "dashboard-chart",
-          "action": "focus",
-          "title": "Lee la evolución",
-          "say": "La gráfica compara las ventas de hoy con el día anterior. Cuando exista actividad, la línea empezará a moverse.",
-          "hint": "Panel Ventas de hoy vs ayer.",
-          "expect": { "text": "Ventas de hoy vs ayer" },
-          "rect": { "x": 286, "y": 444, "w": 558, "h": 250 },
-          "image": "01-dashboard-open.png"
-        },
-        {
-          "id": "dashboard-currencies",
-          "action": "focus",
-          "title": "Revisa las monedas",
-          "say": "El desglose por moneda muestra cómo se cobraron las ventas del periodo. Evita mezclar CUP, USD, Zelle y EUR.",
-          "hint": "Tarjeta Desglose por moneda.",
-          "expect": { "text": "Desglose por moneda" },
-          "rect": { "x": 866, "y": 444, "w": 330, "h": 250 },
-          "image": "01-dashboard-open.png"
+          "say": "La actividad reciente deja rastro de lo que pasó en el negocio.",
+          "hint": "Zona inferior del panel.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "actividad"
+              },
+              "label": "actividad",
+              "rect": {
+                "x": 297,
+                "y": 1237,
+                "w": 934,
+                "h": 192
+              }
+            }
+          ],
+          "expect": {
+            "testid": "actividad"
+          },
+          "image": "04-focus.png",
+          "rect": {
+            "x": 297,
+            "y": 1237,
+            "w": 934,
+            "h": 192
+          }
         }
-      ]
+      ],
+      "media": "media/panel-negocio/"
+    },
+    {
+      "id": "inventario-consulta",
+      "title": "Consultar el inventario",
+      "goal": "Buscar un modelo y revisar su existencia",
+      "role": "Contador",
+      "account": "contador",
+      "start_route": "/inventario",
+      "steps": [
+        {
+          "id": "01-abrir",
+          "action": "goto",
+          "say": "Abre el inventario para ver existencias por tienda y familia.",
+          "hint": "Pantalla Inventario.",
+          "route": "/inventario",
+          "expect": {
+            "testid": "inventario"
+          },
+          "image": "01-goto.png"
+        },
+        {
+          "id": "02-buscar",
+          "action": "type",
+          "say": "Escribe Zapatilla. La tabla se filtra mientras escribes.",
+          "hint": "Campo Buscar.",
+          "target": {
+            "testid": "filtro-busqueda"
+          },
+          "value": "Zapatilla",
+          "wait_for": "tabla-inventario",
+          "expect": {
+            "testid": "tabla-inventario"
+          },
+          "image": "02-type.png",
+          "rect": {
+            "x": 297,
+            "y": 139,
+            "w": 188,
+            "h": 44
+          }
+        },
+        {
+          "id": "03-tabla",
+          "action": "focus",
+          "say": "Cada fila muestra el modelo, la talla y las unidades disponibles.",
+          "hint": "Tabla de resultados.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "tabla-inventario"
+              },
+              "label": "tabla-inventario",
+              "rect": {
+                "x": 297,
+                "y": 257,
+                "w": 934,
+                "h": 269
+              }
+            }
+          ],
+          "expect": {
+            "testid": "tabla-inventario"
+          },
+          "image": "03-focus.png",
+          "rect": {
+            "x": 297,
+            "y": 257,
+            "w": 934,
+            "h": 269
+          }
+        },
+        {
+          "id": "04-exportar",
+          "action": "click",
+          "say": "Pulsa Exportar para llevar la misma tabla a Excel.",
+          "hint": "Botón Exportar.",
+          "target": {
+            "testid": "exportar"
+          },
+          "expect": {
+            "testid": "inventario"
+          },
+          "image": "04-click.png",
+          "rect": {
+            "x": 1101,
+            "y": 139,
+            "w": 130,
+            "h": 44
+          }
+        }
+      ],
+      "media": "media/inventario-consulta/"
+    },
+    {
+      "id": "pos-venta-cup",
+      "title": "Cobrar una venta en CUP",
+      "goal": "Agregar un producto y cobrarlo en efectivo CUP",
+      "role": "Cajero",
+      "account": "cajero",
+      "start_route": "/pos",
+      "steps": [
+        {
+          "id": "01-abrir",
+          "action": "goto",
+          "say": "Abre el punto de venta. El catálogo queda a la izquierda y el ticket a la derecha.",
+          "hint": "Pantalla Punto de venta.",
+          "route": "/pos",
+          "expect": {
+            "testid": "pos"
+          },
+          "image": "01-goto.png"
+        },
+        {
+          "id": "02-buscar",
+          "action": "type",
+          "say": "Busca Plantilla Gel para encontrar el producto sin recorrer el catálogo.",
+          "hint": "Campo Buscar del POS.",
+          "target": {
+            "testid": "buscador"
+          },
+          "value": "Plantilla",
+          "wait_for": "add-PLANT-A02",
+          "expect": {
+            "testid": "add-PLANT-A02"
+          },
+          "image": "02-type.png",
+          "rect": {
+            "x": 272,
+            "y": 114,
+            "w": 520,
+            "h": 44
+          }
+        },
+        {
+          "id": "03-agregar",
+          "action": "click",
+          "say": "Pulsa Agregar. El producto entra al ticket y el total se actualiza al instante.",
+          "hint": "Botón Agregar de la ficha.",
+          "target": {
+            "testid": "add-PLANT-A02"
+          },
+          "expect": {
+            "testid": "total"
+          },
+          "image": "03-click.png",
+          "rect": {
+            "x": 282,
+            "y": 556,
+            "w": 169,
+            "h": 44
+          }
+        },
+        {
+          "id": "04-cobrar",
+          "action": "click",
+          "say": "Pulsa Cobrar. Se abre el panel de pagos con el total de la venta.",
+          "hint": "Botón Cobrar del ticket.",
+          "target": {
+            "testid": "cobrar"
+          },
+          "expect": {
+            "testid": "add-cup"
+          },
+          "image": "04-click.png",
+          "rect": {
+            "x": 913,
+            "y": 413,
+            "w": 326,
+            "h": 52
+          }
+        },
+        {
+          "id": "05-anadir-pago",
+          "action": "click",
+          "say": "Añade un pago en Efectivo CUP.",
+          "hint": "Botón Añadir Efectivo CUP.",
+          "target": {
+            "testid": "add-cup"
+          },
+          "expect": {
+            "testid": "pago-0"
+          },
+          "image": "05-click.png",
+          "rect": {
+            "x": 404,
+            "y": 402,
+            "w": 156,
+            "h": 36
+          }
+        },
+        {
+          "id": "06-monto",
+          "action": "type",
+          "say": "Escribe 1200, el importe exacto del producto. El sistema calcula el cambio.",
+          "hint": "Campo Efectivo CUP.",
+          "target": {
+            "testid": "pago-0"
+          },
+          "value": "1200",
+          "expect": {
+            "testid": "pago-0"
+          },
+          "image": "06-type.png",
+          "rect": {
+            "x": 404,
+            "y": 264,
+            "w": 420,
+            "h": 44
+          }
+        },
+        {
+          "id": "07-confirmar-pago",
+          "action": "press",
+          "say": "Confirma el monto con Tab. El botón Confirmar venta queda habilitado.",
+          "hint": "Mismo campo de pago.",
+          "target": {
+            "testid": "pago-0"
+          },
+          "value": "Tab",
+          "expect": {
+            "testid": "confirmar-venta"
+          },
+          "image": "07-press.png",
+          "rect": {
+            "x": 404,
+            "y": 282,
+            "w": 355,
+            "h": 44
+          }
+        },
+        {
+          "id": "08-confirmar",
+          "action": "click",
+          "say": "Pulsa Confirmar venta. Ya puedes imprimir el comprobante.",
+          "hint": "Botón Confirmar venta.",
+          "target": {
+            "testid": "confirmar-venta"
+          },
+          "expect": {
+            "testid": "comprobante-pos"
+          },
+          "image": "08-click.png",
+          "rect": {
+            "x": 722,
+            "y": 524,
+            "w": 154,
+            "h": 44
+          }
+        }
+      ],
+      "media": "media/pos-venta-cup/"
+    },
+    {
+      "id": "pos-pago-mixto",
+      "title": "Cobrar con pagos mixtos",
+      "goal": "Combinar efectivo CUP y USD en una misma venta",
+      "role": "Cajero",
+      "account": "cajero",
+      "start_route": "/pos",
+      "steps": [
+        {
+          "id": "01-abrir",
+          "action": "goto",
+          "say": "Abre el punto de venta para preparar otra venta.",
+          "hint": "Pantalla Punto de venta.",
+          "route": "/pos",
+          "expect": {
+            "testid": "pos"
+          },
+          "image": "01-goto.png"
+        },
+        {
+          "id": "02-buscar",
+          "action": "type",
+          "say": "Busca Plantilla Gel. El mismo producto sirve para mostrar el cobro mixto.",
+          "hint": "Campo Buscar del POS.",
+          "target": {
+            "testid": "buscador"
+          },
+          "value": "Plantilla",
+          "wait_for": "add-PLANT-A02",
+          "expect": {
+            "testid": "add-PLANT-A02"
+          },
+          "image": "02-type.png",
+          "rect": {
+            "x": 272,
+            "y": 114,
+            "w": 520,
+            "h": 44
+          }
+        },
+        {
+          "id": "03-agregar",
+          "action": "click",
+          "say": "Pulsa Agregar para poner el producto en el ticket.",
+          "hint": "Botón Agregar de la ficha.",
+          "target": {
+            "testid": "add-PLANT-A02"
+          },
+          "expect": {
+            "testid": "total"
+          },
+          "image": "03-click.png",
+          "rect": {
+            "x": 282,
+            "y": 556,
+            "w": 169,
+            "h": 44
+          }
+        },
+        {
+          "id": "04-cobrar",
+          "action": "click",
+          "say": "Pulsa Cobrar. El panel de pagos admite varias monedas a la vez.",
+          "hint": "Botón Cobrar del ticket.",
+          "target": {
+            "testid": "cobrar"
+          },
+          "expect": {
+            "testid": "add-cup"
+          },
+          "image": "04-click.png",
+          "rect": {
+            "x": 913,
+            "y": 413,
+            "w": 326,
+            "h": 52
+          }
+        },
+        {
+          "id": "05-cup",
+          "action": "click",
+          "say": "Añade Efectivo CUP y escribe 560.",
+          "hint": "Botón Añadir Efectivo CUP.",
+          "target": {
+            "testid": "add-cup"
+          },
+          "expect": {
+            "testid": "pago-0"
+          },
+          "image": "05-click.png",
+          "rect": {
+            "x": 404,
+            "y": 402,
+            "w": 156,
+            "h": 36
+          }
+        },
+        {
+          "id": "06-monto-cup",
+          "action": "type",
+          "say": "Escribe 560 CUP. Falta el resto del total.",
+          "hint": "Primer campo de pago.",
+          "target": {
+            "testid": "pago-0"
+          },
+          "value": "560",
+          "expect": {
+            "testid": "pago-0"
+          },
+          "image": "06-type.png",
+          "rect": {
+            "x": 404,
+            "y": 264,
+            "w": 420,
+            "h": 44
+          }
+        },
+        {
+          "id": "07-usd",
+          "action": "click",
+          "say": "Añade Efectivo USD. La tasa del día convierte el monto a CUP.",
+          "hint": "Botón Añadir Dólar.",
+          "target": {
+            "testid": "add-usd"
+          },
+          "expect": {
+            "testid": "pago-2"
+          },
+          "image": "07-click.png",
+          "rect": {
+            "x": 595,
+            "y": 486,
+            "w": 152,
+            "h": 36
+          }
+        },
+        {
+          "id": "08-monto-usd",
+          "action": "type",
+          "say": "Escribe 2 USD en su campo. Con la tasa de 320, completa los 1200 CUP.",
+          "hint": "Campo de pago en USD.",
+          "target": {
+            "testid": "pago-2"
+          },
+          "value": "2",
+          "expect": {
+            "testid": "pago-2"
+          },
+          "image": "08-type.png",
+          "rect": {
+            "x": 404,
+            "y": 386,
+            "w": 420,
+            "h": 44
+          }
+        },
+        {
+          "id": "09-confirmar-pago",
+          "action": "press",
+          "say": "Confirma con Tab. El sistema suma ambos pagos y habilita la venta.",
+          "hint": "Campo de pago en USD.",
+          "target": {
+            "testid": "pago-2"
+          },
+          "value": "Tab",
+          "expect": {
+            "testid": "confirmar-venta"
+          },
+          "image": "09-press.png",
+          "rect": {
+            "x": 404,
+            "y": 404,
+            "w": 367,
+            "h": 44
+          }
+        },
+        {
+          "id": "10-confirmar",
+          "action": "click",
+          "say": "Pulsa Confirmar venta. La venta mixta queda registrada.",
+          "hint": "Botón Confirmar venta.",
+          "target": {
+            "testid": "confirmar-venta"
+          },
+          "expect": {
+            "testid": "comprobante-pos"
+          },
+          "image": "10-click.png",
+          "rect": {
+            "x": 722,
+            "y": 564,
+            "w": 154,
+            "h": 44
+          }
+        }
+      ],
+      "media": "media/pos-pago-mixto/"
+    },
+    {
+      "id": "recepcion-boleta",
+      "title": "Preparar una boleta de contingencia",
+      "goal": "Registrar los datos de una boleta escrita en papel",
+      "role": "Cajero",
+      "account": "cajero",
+      "start_route": "/recepcion-gestor",
+      "steps": [
+        {
+          "id": "01-abrir",
+          "action": "goto",
+          "say": "Abre Recepción de Gestor. Aquí se cargan las ventas anotadas en papel.",
+          "hint": "Pantalla Recepción de Gestor.",
+          "route": "/recepcion-gestor",
+          "expect": {
+            "testid": "recepcion-gestor"
+          },
+          "image": "01-goto.png"
+        },
+        {
+          "id": "02-folio",
+          "action": "type",
+          "say": "Escribe el folio de la boleta para encontrarla después.",
+          "hint": "Campo Folio de la boleta.",
+          "target": {
+            "testid": "folio"
+          },
+          "value": "B-77",
+          "expect": {
+            "testid": "folio"
+          },
+          "image": "02-type.png",
+          "rect": {
+            "x": 770,
+            "y": 187,
+            "w": 225,
+            "h": 44
+          }
+        },
+        {
+          "id": "03-firma",
+          "action": "type",
+          "say": "Escribe quién recibió el efectivo. El dato queda en la auditoría.",
+          "hint": "Campo Firma en el papel.",
+          "target": {
+            "testid": "firma"
+          },
+          "value": "Ernesto",
+          "expect": {
+            "testid": "firma"
+          },
+          "image": "03-type.png",
+          "rect": {
+            "x": 1007,
+            "y": 187,
+            "w": 225,
+            "h": 44
+          }
+        },
+        {
+          "id": "04-linea",
+          "action": "click",
+          "say": "Pulsa Otra línea para anotar los productos de la boleta.",
+          "hint": "Botón Otra línea.",
+          "target": {
+            "testid": "agregar-linea"
+          },
+          "expect": {
+            "testid": "linea-boleta"
+          },
+          "image": "04-click.png",
+          "rect": {
+            "x": 297,
+            "y": 440,
+            "w": 934,
+            "h": 36
+          }
+        },
+        {
+          "id": "05-revisar",
+          "action": "focus",
+          "say": "Revisa el total antes de cargar la boleta al sistema.",
+          "hint": "Total de la boleta.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "total-boleta"
+              },
+              "label": "total-boleta",
+              "rect": {
+                "x": 1190,
+                "y": 763,
+                "w": 41,
+                "h": 21
+              }
+            }
+          ],
+          "expect": {
+            "testid": "total-boleta"
+          },
+          "image": "05-focus.png",
+          "rect": {
+            "x": 1190,
+            "y": 763,
+            "w": 41,
+            "h": 21
+          }
+        }
+      ],
+      "media": "media/recepcion-boleta/"
+    },
+    {
+      "id": "cierre-turno",
+      "title": "Cerrar el turno y cuadrar la caja",
+      "goal": "Explicar un descuadre y cerrar la caja con auditoría",
+      "role": "Cajero",
+      "account": "cajero",
+      "start_route": "/turno/cierre",
+      "steps": [
+        {
+          "id": "01-abrir",
+          "action": "goto",
+          "say": "Abre el cierre de caja. Aquí se cuadra el efectivo contado.",
+          "hint": "Pantalla Cerrar turno.",
+          "route": "/turno/cierre",
+          "expect": {
+            "testid": "arqueo"
+          },
+          "image": "01-goto.png"
+        },
+        {
+          "id": "02-esperado",
+          "action": "focus",
+          "say": "Este es el efectivo que debería haber en el cajón.",
+          "hint": "Bloque de resultado.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "a-entregar"
+              },
+              "label": "a-entregar",
+              "rect": {
+                "x": 272,
+                "y": 824,
+                "w": 720,
+                "h": 134
+              }
+            }
+          ],
+          "expect": {
+            "testid": "a-entregar"
+          },
+          "image": "02-focus.png",
+          "rect": {
+            "x": 272,
+            "y": 824,
+            "w": 720,
+            "h": 134
+          }
+        },
+        {
+          "id": "03-contado",
+          "action": "type",
+          "say": "Escribe el efectivo contado. Para la demo dejamos cero y aparece el descuadre.",
+          "hint": "Campo Efectivo contado (CUP).",
+          "target": {
+            "testid": "contado"
+          },
+          "value": "0",
+          "wait_for": 700,
+          "expect": {
+            "testid": "diferencia"
+          },
+          "image": "03-type.png",
+          "rect": {
+            "x": 297,
+            "y": 689,
+            "w": 670,
+            "h": 44
+          }
+        },
+        {
+          "id": "04-motivo",
+          "action": "type",
+          "say": "Explica el descuadre. El motivo es obligatorio y queda registrado.",
+          "hint": "Campo Motivo del descuadre.",
+          "target": {
+            "testid": "motivo"
+          },
+          "value": "Descuadre de prueba en la demo",
+          "wait_for": 700,
+          "expect": {
+            "testid": "motivo"
+          },
+          "image": "04-type.png",
+          "rect": {
+            "x": 297,
+            "y": 530,
+            "w": 670,
+            "h": 44
+          }
+        },
+        {
+          "id": "05-revisar",
+          "action": "click",
+          "say": "Pulsa Confirmar cierre. Aparece el aviso final antes de bloquear la caja.",
+          "hint": "Botón Confirmar cierre.",
+          "target": {
+            "testid": "confirmar-cierre"
+          },
+          "expect": {
+            "text": "El turno se bloqueará"
+          },
+          "image": "05-click.png",
+          "rect": {
+            "x": 297,
+            "y": 595,
+            "w": 670,
+            "h": 52
+          }
+        },
+        {
+          "id": "06-cerrar",
+          "action": "click",
+          "say": "Confirma el cierre. Se genera el ticket y la sesión del cajero termina.",
+          "hint": "Botón Sí, cerrar turno.",
+          "target": {
+            "testid": "cerrar-turno"
+          },
+          "expect": {
+            "url": "/ticket"
+          },
+          "image": "06-click.png",
+          "rect": {
+            "x": 692,
+            "y": 427,
+            "w": 144,
+            "h": 44
+          }
+        }
+      ],
+      "media": "media/cierre-turno/"
+    },
+    {
+      "id": "ventas-historial",
+      "title": "Revisar el historial de ventas",
+      "goal": "Consultar ventas, comprobantes y exportación",
+      "role": "Administrador",
+      "account": "admin",
+      "start_route": "/ventas",
+      "steps": [
+        {
+          "id": "01-abrir",
+          "action": "goto",
+          "say": "Abre el historial de ventas. Cada folio abre su comprobante.",
+          "hint": "Pantalla Ventas.",
+          "route": "/ventas",
+          "expect": {
+            "testid": "ventas"
+          },
+          "image": "01-goto.png"
+        },
+        {
+          "id": "02-tabla",
+          "action": "focus",
+          "say": "La tabla reúne folio, tienda, importe y estado de cada venta.",
+          "hint": "Tabla de ventas.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "tabla-ventas"
+              },
+              "label": "tabla-ventas",
+              "rect": {
+                "x": 297,
+                "y": 257,
+                "w": 934,
+                "h": 1245
+              }
+            }
+          ],
+          "expect": {
+            "testid": "tabla-ventas"
+          },
+          "image": "02-focus.png",
+          "rect": {
+            "x": 297,
+            "y": 257,
+            "w": 934,
+            "h": 1245
+          }
+        },
+        {
+          "id": "03-exportar",
+          "action": "focus",
+          "say": "El botón Exportar baja la misma tabla filtrada a Excel.",
+          "hint": "Botón Exportar.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "exportar"
+              },
+              "label": "exportar",
+              "rect": {
+                "x": 1101,
+                "y": 139,
+                "w": 130,
+                "h": 44
+              }
+            }
+          ],
+          "expect": {
+            "testid": "exportar"
+          },
+          "image": "03-focus.png",
+          "rect": {
+            "x": 1101,
+            "y": 139,
+            "w": 130,
+            "h": 44
+          }
+        },
+        {
+          "id": "04-exportar",
+          "action": "click",
+          "say": "Pulsa Exportar. La descarga respeta los filtros que veías en pantalla.",
+          "hint": "Botón Exportar.",
+          "target": {
+            "testid": "exportar"
+          },
+          "expect": {
+            "testid": "ventas"
+          },
+          "image": "04-click.png",
+          "rect": {
+            "x": 1101,
+            "y": 139,
+            "w": 130,
+            "h": 44
+          }
+        }
+      ],
+      "media": "media/ventas-historial/"
+    },
+    {
+      "id": "gastos-consulta",
+      "title": "Consultar los gastos",
+      "goal": "Revisar gastos por tienda y categoría",
+      "role": "Contador",
+      "account": "contador",
+      "start_route": "/gastos",
+      "steps": [
+        {
+          "id": "01-abrir",
+          "action": "goto",
+          "say": "Abre la lista de gastos. Los filtros por fecha, tienda y categoría están arriba.",
+          "hint": "Pantalla Gastos.",
+          "route": "/gastos",
+          "expect": {
+            "testid": "gastos"
+          },
+          "image": "01-goto.png"
+        },
+        {
+          "id": "02-tabla",
+          "action": "focus",
+          "say": "Cada gasto muestra su categoría, centro de costo e importe.",
+          "hint": "Tabla de gastos.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "tabla-gastos"
+              },
+              "label": "tabla-gastos",
+              "rect": {
+                "x": 297,
+                "y": 257,
+                "w": 934,
+                "h": 233
+              }
+            }
+          ],
+          "expect": {
+            "testid": "tabla-gastos"
+          },
+          "image": "02-focus.png",
+          "rect": {
+            "x": 297,
+            "y": 257,
+            "w": 934,
+            "h": 233
+          }
+        },
+        {
+          "id": "03-total",
+          "action": "focus",
+          "say": "El total resume lo registrado en el periodo consultado.",
+          "hint": "Total de gastos.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "total-gastos"
+              },
+              "label": "total-gastos",
+              "rect": {
+                "x": 1160,
+                "y": 503,
+                "w": 71,
+                "h": 21
+              }
+            }
+          ],
+          "expect": {
+            "testid": "total-gastos"
+          },
+          "image": "03-focus.png",
+          "rect": {
+            "x": 1160,
+            "y": 503,
+            "w": 71,
+            "h": 21
+          }
+        },
+        {
+          "id": "04-exportar",
+          "action": "click",
+          "say": "Pulsa Exportar para trabajar los gastos en Excel.",
+          "hint": "Botón Exportar.",
+          "target": {
+            "testid": "exportar"
+          },
+          "expect": {
+            "testid": "gastos"
+          },
+          "image": "04-click.png",
+          "rect": {
+            "x": 1101,
+            "y": 139,
+            "w": 130,
+            "h": 44
+          }
+        }
+      ],
+      "media": "media/gastos-consulta/"
+    },
+    {
+      "id": "rrhh-nomina",
+      "title": "Revisar la nómina",
+      "goal": "Consultar el cálculo de nómina y exportarlo",
+      "role": "Contador",
+      "account": "contador",
+      "start_route": "/rrhh",
+      "steps": [
+        {
+          "id": "01-abrir",
+          "action": "goto",
+          "say": "Abre RRHH y nómina. La regla aplica el 2 % de ventas netas con tope.",
+          "hint": "Pantalla RRHH.",
+          "route": "/rrhh",
+          "expect": {
+            "testid": "rrhh"
+          },
+          "image": "01-goto.png"
+        },
+        {
+          "id": "02-vista",
+          "action": "click",
+          "say": "Cambia a la vista de nómina para ver el cálculo por periodo.",
+          "hint": "Pestaña Nómina.",
+          "target": {
+            "testid": "vista-nomina"
+          },
+          "expect": {
+            "testid": "tabla-nomina"
+          },
+          "image": "02-click.png",
+          "rect": {
+            "x": 418,
+            "y": 139,
+            "w": 82,
+            "h": 44
+          }
+        },
+        {
+          "id": "03-total",
+          "action": "focus",
+          "say": "El total de nómina se calcula con la regla vigente de cada tienda.",
+          "hint": "Total de nómina.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "total-nomina"
+              },
+              "label": "total-nomina",
+              "rect": {
+                "x": 1151,
+                "y": 925,
+                "w": 80,
+                "h": 21
+              }
+            }
+          ],
+          "expect": {
+            "testid": "total-nomina"
+          },
+          "image": "03-focus.png",
+          "rect": {
+            "x": 1151,
+            "y": 925,
+            "w": 80,
+            "h": 21
+          }
+        },
+        {
+          "id": "04-exportar",
+          "action": "click",
+          "say": "Pulsa Exportar para entregar la nómina del periodo.",
+          "hint": "Botón Exportar.",
+          "target": {
+            "testid": "exportar"
+          },
+          "expect": {
+            "testid": "rrhh"
+          },
+          "image": "04-click.png",
+          "rect": {
+            "x": 860,
+            "y": 220,
+            "w": 169,
+            "h": 44
+          }
+        }
+      ],
+      "media": "media/rrhh-nomina/"
+    },
+    {
+      "id": "reportes-financieros",
+      "title": "Leer los reportes financieros",
+      "goal": "Alternar entre resultados y flujo, y descargar el informe",
+      "role": "Contador",
+      "account": "contador",
+      "start_route": "/reportes",
+      "steps": [
+        {
+          "id": "01-abrir",
+          "action": "goto",
+          "say": "Abre Reportes. Los filtros de fecha y tienda se aplican a las dos vistas.",
+          "hint": "Pantalla Reportes.",
+          "route": "/reportes",
+          "expect": {
+            "testid": "reportes"
+          },
+          "image": "01-goto.png"
+        },
+        {
+          "id": "02-flujo",
+          "action": "click",
+          "say": "Mira el flujo de efectivo: entradas, salidas y saldo del periodo.",
+          "hint": "Pestaña Flujo.",
+          "target": {
+            "testid": "pestana-flujo"
+          },
+          "expect": {
+            "testid": "tabla-flujo"
+          },
+          "image": "02-click.png",
+          "rect": {
+            "x": 475,
+            "y": 139,
+            "w": 138,
+            "h": 44
+          }
+        },
+        {
+          "id": "03-resultados",
+          "action": "click",
+          "say": "Vuelve a Resultados para ver el detalle por concepto.",
+          "hint": "Pestaña Resultados.",
+          "target": {
+            "testid": "pestana-resultados"
+          },
+          "expect": {
+            "testid": "tabla-resultados"
+          },
+          "image": "03-click.png",
+          "rect": {
+            "x": 297,
+            "y": 139,
+            "w": 170,
+            "h": 44
+          }
+        },
+        {
+          "id": "04-excel",
+          "action": "focus",
+          "say": "Puedes bajar la tabla a Excel con un solo clic.",
+          "hint": "Botón Exportar Excel.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "exportar-excel"
+              },
+              "label": "exportar-excel",
+              "rect": {
+                "x": 894,
+                "y": 195,
+                "w": 169,
+                "h": 44
+              }
+            }
+          ],
+          "expect": {
+            "testid": "exportar-excel"
+          },
+          "image": "04-focus.png",
+          "rect": {
+            "x": 894,
+            "y": 195,
+            "w": 169,
+            "h": 44
+          }
+        },
+        {
+          "id": "05-pdf",
+          "action": "click",
+          "say": "Pulsa Exportar PDF para compartir el informe.",
+          "hint": "Botón Exportar PDF.",
+          "target": {
+            "testid": "exportar-pdf"
+          },
+          "expect": {
+            "testid": "reportes"
+          },
+          "image": "05-click.png",
+          "rect": {
+            "x": 1071,
+            "y": 195,
+            "w": 160,
+            "h": 44
+          }
+        }
+      ],
+      "media": "media/reportes-financieros/"
+    },
+    {
+      "id": "clientes-ficha",
+      "title": "Consultar los clientes",
+      "goal": "Ver la ficha de cliente y su historial de compras",
+      "role": "Contador",
+      "account": "contador",
+      "start_route": "/clientes",
+      "steps": [
+        {
+          "id": "01-abrir",
+          "action": "goto",
+          "say": "Abre Clientes. Cada ficha guarda contacto, talla habitual y compras.",
+          "hint": "Pantalla Clientes.",
+          "route": "/clientes",
+          "expect": {
+            "testid": "clientes"
+          },
+          "image": "01-goto.png"
+        },
+        {
+          "id": "02-lista",
+          "action": "focus",
+          "say": "La lista se filtra por nombre, teléfono o correo.",
+          "hint": "Lista de clientes.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "lista-clientes"
+              },
+              "label": "lista-clientes",
+              "rect": {
+                "x": 297,
+                "y": 257,
+                "w": 934,
+                "h": 208
+              }
+            }
+          ],
+          "expect": {
+            "testid": "lista-clientes"
+          },
+          "image": "02-focus.png",
+          "rect": {
+            "x": 297,
+            "y": 257,
+            "w": 934,
+            "h": 208
+          }
+        },
+        {
+          "id": "03-abrir",
+          "action": "click",
+          "say": "Abre la ficha de un cliente con compras. El panel lateral guarda su historial.",
+          "hint": "Primera tarjeta de la lista.",
+          "target": {
+            "testid": "tarjeta-cliente-1"
+          },
+          "expect": {
+            "testid": "drawer-cliente"
+          },
+          "image": "03-click.png",
+          "rect": {
+            "x": 297,
+            "y": 257,
+            "w": 934,
+            "h": 70
+          }
+        },
+        {
+          "id": "04-compras",
+          "action": "focus",
+          "say": "El historial de compras ayuda a entender la talla habitual.",
+          "hint": "Tabla de compras.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "tabla-compras"
+              },
+              "label": "tabla-compras",
+              "rect": {
+                "x": 665,
+                "y": 555,
+                "w": 591,
+                "h": 425
+              }
+            }
+          ],
+          "expect": {
+            "testid": "tabla-compras"
+          },
+          "image": "04-focus.png",
+          "rect": {
+            "x": 665,
+            "y": 555,
+            "w": 591,
+            "h": 425
+          }
+        },
+        {
+          "id": "05-nuevo",
+          "action": "focus",
+          "say": "Puedes abrir el formulario para dar de alta a otra persona.",
+          "hint": "Botón Nuevo cliente.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "nuevo-cliente"
+              },
+              "label": "nuevo-cliente",
+              "rect": {
+                "x": 1067,
+                "y": 139,
+                "w": 164,
+                "h": 44
+              }
+            }
+          ],
+          "expect": {
+            "testid": "nuevo-cliente"
+          },
+          "image": "05-focus.png",
+          "rect": {
+            "x": 1067,
+            "y": 139,
+            "w": 164,
+            "h": 44
+          }
+        }
+      ],
+      "media": "media/clientes-ficha/"
+    },
+    {
+      "id": "configuracion-tasas",
+      "title": "Revisar tasas y reglas de nómina",
+      "goal": "Comprobar tasas del día y reglas configuradas por tienda",
+      "role": "Administrador",
+      "account": "admin",
+      "start_route": "/configuracion",
+      "steps": [
+        {
+          "id": "01-abrir",
+          "action": "goto",
+          "say": "Abre Configuración. Aquí viven tiendas, monedas, tasas y reglas.",
+          "hint": "Pantalla Configuración.",
+          "route": "/configuracion",
+          "expect": {
+            "testid": "configuracion"
+          },
+          "image": "01-goto.png"
+        },
+        {
+          "id": "02-tasas",
+          "action": "click",
+          "say": "Entra a Tasas de cambio. Cada moneda tiene su tasa del día.",
+          "hint": "Sección Tasas de cambio.",
+          "target": {
+            "testid": "seccion-tasas"
+          },
+          "expect": {
+            "testid": "tabla-tasas"
+          },
+          "image": "02-click.png",
+          "rect": {
+            "x": 272,
+            "y": 232,
+            "w": 240,
+            "h": 44
+          }
+        },
+        {
+          "id": "03-tabla",
+          "action": "focus",
+          "say": "La tabla muestra CUP, Zelle, USD y EUR en ese orden.",
+          "hint": "Tabla de tasas.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "tabla-tasas"
+              },
+              "label": "tabla-tasas",
+              "rect": {
+                "x": 561,
+                "y": 1004,
+                "w": 670,
+                "h": 158
+              }
+            }
+          ],
+          "expect": {
+            "testid": "tabla-tasas"
+          },
+          "image": "03-focus.png",
+          "rect": {
+            "x": 561,
+            "y": 1004,
+            "w": 670,
+            "h": 158
+          }
+        },
+        {
+          "id": "04-nomina",
+          "action": "click",
+          "say": "Ahora abre Reglas de nómina. Puedes activar o desactivar la regla por tienda.",
+          "hint": "Sección Reglas de nómina.",
+          "target": {
+            "testid": "seccion-nomina"
+          },
+          "expect": {
+            "testid": "reglas-tiendas"
+          },
+          "image": "04-click.png",
+          "rect": {
+            "x": 272,
+            "y": 280,
+            "w": 240,
+            "h": 44
+          }
+        },
+        {
+          "id": "05-reglas",
+          "action": "focus",
+          "say": "El porcentaje y el tope se aplican solo donde la regla está activa.",
+          "hint": "Reglas por tienda.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "reglas-tiendas"
+              },
+              "label": "reglas-tiendas",
+              "rect": {
+                "x": 561,
+                "y": 282,
+                "w": 670,
+                "h": 192
+              }
+            }
+          ],
+          "expect": {
+            "testid": "reglas-tiendas"
+          },
+          "image": "05-focus.png",
+          "rect": {
+            "x": 561,
+            "y": 282,
+            "w": 670,
+            "h": 192
+          }
+        }
+      ],
+      "media": "media/configuracion-tasas/"
+    },
+    {
+      "id": "catalogo-producto",
+      "title": "Conocer el alta de producto",
+      "goal": "Recorrer el formulario de producto con precios por tienda",
+      "role": "Administrador",
+      "account": "admin",
+      "start_route": "/productos/crear",
+      "steps": [
+        {
+          "id": "01-abrir",
+          "action": "goto",
+          "say": "Abre el formulario de producto. Un mismo producto puede tener varias tallas.",
+          "hint": "Formulario Nuevo producto.",
+          "route": "/productos/crear",
+          "expect": {
+            "testid": "formulario-producto"
+          },
+          "image": "01-goto.png"
+        },
+        {
+          "id": "02-nombre",
+          "action": "focus",
+          "say": "Empieza por el nombre que verá la clienta en el POS.",
+          "hint": "Campo Nombre.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "producto-nombre"
+              },
+              "label": "producto-nombre",
+              "rect": {
+                "x": 772,
+                "y": 216,
+                "w": 459,
+                "h": 44
+              }
+            }
+          ],
+          "expect": {
+            "testid": "producto-nombre"
+          },
+          "image": "02-focus.png",
+          "rect": {
+            "x": 772,
+            "y": 216,
+            "w": 459,
+            "h": 44
+          }
+        },
+        {
+          "id": "03-variantes",
+          "action": "focus",
+          "say": "Cada variante lleva SKU, color, talla, precio y stock inicial.",
+          "hint": "Zona de variantes.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "variantes"
+              },
+              "label": "variantes",
+              "rect": {
+                "x": 297,
+                "y": 596,
+                "w": 934,
+                "h": 82
+              }
+            }
+          ],
+          "expect": {
+            "testid": "variantes"
+          },
+          "image": "03-focus.png",
+          "rect": {
+            "x": 297,
+            "y": 596,
+            "w": 934,
+            "h": 82
+          }
+        },
+        {
+          "id": "04-guardar",
+          "action": "focus",
+          "say": "Al guardar, el producto queda disponible según los precios por tienda.",
+          "hint": "Botón Guardar producto.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "guardar-producto"
+              },
+              "label": "guardar-producto",
+              "rect": {
+                "x": 387,
+                "y": 763,
+                "w": 118,
+                "h": 44
+              }
+            }
+          ],
+          "expect": {
+            "testid": "guardar-producto"
+          },
+          "image": "04-focus.png",
+          "rect": {
+            "x": 387,
+            "y": 763,
+            "w": 118,
+            "h": 44
+          }
+        }
+      ],
+      "media": "media/catalogo-producto/"
+    },
+    {
+      "id": "importar-productos",
+      "title": "Importar productos desde Excel",
+      "goal": "Descargar la plantilla viva y preparar la carga",
+      "role": "Administrador",
+      "account": "admin",
+      "start_route": "/inventario/importar",
+      "steps": [
+        {
+          "id": "01-abrir",
+          "action": "goto",
+          "say": "Abre la importación. La plantilla incluye tiendas, familias y colores actuales.",
+          "hint": "Pantalla Importar productos.",
+          "route": "/inventario/importar",
+          "expect": {
+            "testid": "importar"
+          },
+          "image": "01-goto.png"
+        },
+        {
+          "id": "02-plantilla",
+          "action": "focus",
+          "say": "Descarga la plantilla viva: ya trae tiendas, familias y colores del catálogo.",
+          "hint": "Botón Descargar plantilla.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "descargar-plantilla"
+              },
+              "label": "descargar-plantilla",
+              "rect": {
+                "x": 297,
+                "y": 365,
+                "w": 198,
+                "h": 44
+              }
+            }
+          ],
+          "expect": {
+            "testid": "descargar-plantilla"
+          },
+          "image": "02-focus.png",
+          "rect": {
+            "x": 297,
+            "y": 365,
+            "w": 198,
+            "h": 44
+          }
+        },
+        {
+          "id": "03-archivo",
+          "action": "focus",
+          "say": "Carga el Excel cumplimentado. Las fotos se añaden en un campo aparte.",
+          "hint": "Campo Archivo Excel.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "importar-archivo"
+              },
+              "label": "importar-archivo",
+              "rect": {
+                "x": 297,
+                "y": 216,
+                "w": 934,
+                "h": 44
+              }
+            }
+          ],
+          "expect": {
+            "testid": "importar-archivo"
+          },
+          "image": "03-focus.png",
+          "rect": {
+            "x": 297,
+            "y": 216,
+            "w": 934,
+            "h": 44
+          }
+        },
+        {
+          "id": "04-analizar",
+          "action": "focus",
+          "say": "Analiza antes de guardar: la vista previa señala cada fila y su motivo.",
+          "hint": "Botón Analizar.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "analizar-importacion"
+              },
+              "label": "analizar-importacion",
+              "rect": {
+                "x": 503,
+                "y": 365,
+                "w": 161,
+                "h": 44
+              }
+            }
+          ],
+          "expect": {
+            "testid": "analizar-importacion"
+          },
+          "image": "04-focus.png",
+          "rect": {
+            "x": 503,
+            "y": 365,
+            "w": 161,
+            "h": 44
+          }
+        }
+      ],
+      "media": "media/importar-productos/"
+    },
+    {
+      "id": "produccion-lotes",
+      "title": "Seguir los lotes de producción",
+      "goal": "Consultar lotes y su ficha de costo",
+      "role": "Administrador",
+      "account": "admin",
+      "start_route": "/produccion",
+      "steps": [
+        {
+          "id": "01-abrir",
+          "action": "goto",
+          "say": "Abre Producción. Cada lote avanza por etapas hasta quedar listo.",
+          "hint": "Pantalla Producción.",
+          "route": "/produccion",
+          "expect": {
+            "testid": "lotes"
+          },
+          "image": "01-goto.png"
+        },
+        {
+          "id": "02-lotes",
+          "action": "focus",
+          "say": "La lista muestra los lotes con su estado y fecha de entrega.",
+          "hint": "Filas de lotes.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "fila-lote"
+              },
+              "label": "fila-lote",
+              "rect": {
+                "x": 297,
+                "y": 282,
+                "w": 938,
+                "h": 84
+              }
+            }
+          ],
+          "expect": {
+            "testid": "fila-lote"
+          },
+          "image": "02-focus.png",
+          "rect": {
+            "x": 297,
+            "y": 282,
+            "w": 938,
+            "h": 84
+          }
+        },
+        {
+          "id": "03-avanzar",
+          "action": "click",
+          "say": "Avanza el lote de Corte a Costura. Cada etapa queda registrada.",
+          "hint": "Botón A costura del primer lote.",
+          "target": {
+            "testid": "avanzar-lote"
+          },
+          "expect": {
+            "testid": "avanzar-lote"
+          },
+          "image": "03-click.png",
+          "rect": {
+            "x": 1089,
+            "y": 385,
+            "w": 130,
+            "h": 44
+          }
+        },
+        {
+          "id": "04-ficha",
+          "action": "click",
+          "say": "Vuelve a pulsar Avanzar en Costura para abrir la ficha de costo.",
+          "hint": "Botón Terminar del mismo lote.",
+          "target": {
+            "testid": "avanzar-lote"
+          },
+          "expect": {
+            "testid": "ficha-costo"
+          },
+          "image": "04-click.png",
+          "rect": {
+            "x": 1089,
+            "y": 385,
+            "w": 130,
+            "h": 44
+          }
+        },
+        {
+          "id": "05-nuevo",
+          "action": "focus",
+          "say": "Puedes crear otro lote desde este botón.",
+          "hint": "Botón Nuevo lote.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "nuevo-lote"
+              },
+              "label": "nuevo-lote",
+              "rect": {
+                "x": 1091,
+                "y": 139,
+                "w": 145,
+                "h": 44
+              }
+            }
+          ],
+          "expect": {
+            "testid": "nuevo-lote"
+          },
+          "image": "05-focus.png",
+          "rect": {
+            "x": 1091,
+            "y": 139,
+            "w": 145,
+            "h": 44
+          }
+        }
+      ],
+      "media": "media/produccion-lotes/"
+    },
+    {
+      "id": "compras-proveedores",
+      "title": "Consultar proveedores y órdenes",
+      "goal": "Alternar entre proveedores y órdenes de compra",
+      "role": "Contador",
+      "account": "contador",
+      "start_route": "/compras",
+      "steps": [
+        {
+          "id": "01-abrir",
+          "action": "goto",
+          "say": "Abre Compras. Aquí se organizan proveedores y órdenes.",
+          "hint": "Pantalla Compras.",
+          "route": "/compras",
+          "expect": {
+            "testid": "panel"
+          },
+          "image": "01-goto.png"
+        },
+        {
+          "id": "02-proveedores",
+          "action": "click",
+          "say": "Mira la pestaña Proveedores. Cada proveedor mantiene su historial.",
+          "hint": "Pestaña Proveedores.",
+          "target": {
+            "testid": "pestana-proveedores"
+          },
+          "expect": {
+            "testid": "fila-proveedor"
+          },
+          "image": "02-click.png",
+          "rect": {
+            "x": 297,
+            "y": 113,
+            "w": 115,
+            "h": 44
+          }
+        },
+        {
+          "id": "03-fila",
+          "action": "focus",
+          "say": "La fila muestra los datos de contacto del proveedor.",
+          "hint": "Lista de proveedores.",
+          "highlight": [
+            {
+              "target": {
+                "testid": "fila-proveedor"
+              },
+              "label": "fila-proveedor",
+              "rect": {
+                "x": 297,
+                "y": 396,
+                "w": 934,
+                "h": 47
+              }
+            }
+          ],
+          "expect": {
+            "testid": "fila-proveedor"
+          },
+          "image": "03-focus.png",
+          "rect": {
+            "x": 297,
+            "y": 396,
+            "w": 934,
+            "h": 47
+          }
+        },
+        {
+          "id": "04-ordenes",
+          "action": "click",
+          "say": "Cambia a Órdenes para ver las compras pendientes y recibidas.",
+          "hint": "Pestaña Órdenes.",
+          "target": {
+            "testid": "pestana-ordenes"
+          },
+          "expect": {
+            "testid": "fila-orden"
+          },
+          "image": "04-click.png",
+          "rect": {
+            "x": 420,
+            "y": 113,
+            "w": 89,
+            "h": 44
+          }
+        }
+      ],
+      "media": "media/compras-proveedores/"
     }
   ]
 }
