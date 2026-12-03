@@ -40,3 +40,10 @@ test-results/
 # Salidas de consola de la grabacion
 projects/*/demo/record-all.txt
 projects/*/demo/verify.txt
+
+# Medios y builds generados de la demo (se regeneran con npm run render)
+projects/*/media/
+projects/*/demo/media/
+projects/*/tasks/*/shots/
+projects/*/tutorial/
+projects/*/tutorial.html
